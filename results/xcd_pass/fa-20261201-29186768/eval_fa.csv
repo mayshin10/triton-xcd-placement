@@ -1,0 +1,61 @@
+workload,G,variant,block_m,block_n,warps,error,ok,decision,ms,ms_min,ms_max
+mha_b4_s4k,1,off,128,64,4,,True,,5.089800834655762,5.079905986785889,5.10237979888916
+mha_b4_s4k,1,off,128,64,8,,True,,8.107358455657959,8.053377151489258,8.267682075500488
+mha_b4_s4k,1,off,64,64,4,,True,,7.290137767791748,7.084226131439209,7.2964677810668945
+mha_b4_s4k,1,force,128,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",4.8946449756622314,4.878500699996948,4.9520721435546875
+mha_b4_s4k,1,force,128,64,8,,True,"remap: forced, contiguous chunks, X=6, grid linearized",7.89589786529541,7.882357120513916,8.029500484466553
+mha_b4_s4k,1,force,64,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",7.226202011108398,7.201765060424805,7.237779140472412
+mha_b4_s4k,1,auto,128,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",4.905241012573242,4.882466554641724,4.96617317199707
+mha_b4_s4k,1,auto,128,64,8,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",7.902027130126953,7.88219690322876,7.9219770431518555
+mha_b4_s4k,1,auto,64,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",7.226202011108398,7.217467784881592,7.231009006500244
+mha_b4_s4k,1,reorder,128,64,4,,True,"remap: contiguous chunks, digits {d0} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",4.894885063171387,4.868183851242065,4.912332057952881
+mha_b4_s4k,1,reorder,128,64,8,,True,"remap: contiguous chunks, digits {d0} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",7.937601089477539,7.910760164260864,8.036891460418701
+mha_b4_s4k,1,reorder,64,64,4,,True,"remap: contiguous chunks, digits {d0} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",7.205650806427002,7.19535493850708,7.216748237609863
+gqa4_b4_s4k,4,off,128,64,4,,True,,4.984041213989258,4.953955173492432,5.017973899841309
+gqa4_b4_s4k,4,off,128,64,8,,True,,7.966607093811035,7.913164377212524,8.116214275360107
+gqa4_b4_s4k,4,off,64,64,4,,True,,7.1694769859313965,7.158180236816406,7.175926208496094
+gqa4_b4_s4k,4,force,128,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",4.87639856338501,4.861255168914795,4.884109973907471
+gqa4_b4_s4k,4,force,128,64,8,,True,"remap: forced, contiguous chunks, X=6, grid linearized",7.864451885223389,7.79606819152832,7.9092395305633545
+gqa4_b4_s4k,4,force,64,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",7.126771926879883,7.115876197814941,7.1425957679748535
+gqa4_b4_s4k,4,auto,128,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",4.8675856590271,4.841565370559692,4.893563985824585
+gqa4_b4_s4k,4,auto,128,64,8,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",7.845942974090576,7.810128211975098,7.872943878173828
+gqa4_b4_s4k,4,auto,64,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",7.12112283706665,7.114634037017822,7.133461952209473
+gqa4_b4_s4k,4,reorder,128,64,4,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",4.849838495254517,4.832951545715332,4.933845043182373
+gqa4_b4_s4k,4,reorder,128,64,8,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",7.8813371658325195,7.792623043060303,7.9630022048950195
+gqa4_b4_s4k,4,reorder,64,64,4,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",7.1437578201293945,7.124409198760986,7.1503682136535645
+gqa8_b2_s8k,8,off,128,64,4,,True,,19.088923454284668,18.984806060791016,19.168986320495605
+gqa8_b2_s8k,8,off,128,64,8,,True,,31.70402717590332,31.370359420776367,31.792360305786133
+gqa8_b2_s8k,8,off,64,64,4,,True,,28.247421264648438,27.69694709777832,28.26624870300293
+gqa8_b2_s8k,8,force,128,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",19.378323554992676,19.273202896118164,19.51677417755127
+gqa8_b2_s8k,8,force,128,64,8,,True,"remap: forced, contiguous chunks, X=6, grid linearized",31.325971603393555,31.277379989624023,31.591815948486328
+gqa8_b2_s8k,8,force,64,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",28.422725677490234,28.14490509033203,28.46451187133789
+gqa8_b2_s8k,8,auto,128,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]",19.44438362121582,19.360294342041016,19.53592300415039
+gqa8_b2_s8k,8,auto,128,64,8,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]",31.473915100097656,30.923002243041992,31.82921600341797
+gqa8_b2_s8k,8,auto,64,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]",28.420244216918945,28.36732292175293,28.485300064086914
+gqa8_b2_s8k,8,reorder,128,64,4,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]",19.394906997680664,19.343210220336914,24.234786987304688
+gqa8_b2_s8k,8,reorder,128,64,8,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]",31.666568756103516,31.08484649658203,31.94226837158203
+gqa8_b2_s8k,8,reorder,64,64,4,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]",28.310436248779297,28.217134475708008,28.38547134399414
+mha_b16_s1k,1,off,128,64,4,,True,,0.7795430123806,0.7589110136032104,0.7824670076370239
+mha_b16_s1k,1,off,128,64,8,,True,,1.1542115211486816,1.1131290197372437,1.1605610251426697
+mha_b16_s1k,1,off,64,64,4,,True,,0.9792860150337219,0.9746789932250977,0.9880989789962769
+mha_b16_s1k,1,force,128,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",0.7668229937553406,0.7592120170593262,0.7696279883384705
+mha_b16_s1k,1,force,128,64,8,,True,"remap: forced, contiguous chunks, X=6, grid linearized",1.1136299967765808,1.0839449763298035,1.1165740489959717
+mha_b16_s1k,1,force,64,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",0.964061975479126,0.9590749740600586,0.990543007850647
+mha_b16_s1k,1,auto,128,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",0.7603139877319336,0.7583910226821899,0.7683660089969635
+mha_b16_s1k,1,auto,128,64,8,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",1.1135300397872925,1.083403468132019,1.1176360249519348
+mha_b16_s1k,1,auto,64,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",0.9852955043315887,0.9577335119247437,0.9872179925441742
+mha_b16_s1k,1,reorder,128,64,4,,True,"remap: contiguous chunks, digits {d0} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",0.7612349987030029,0.7560669779777527,0.7661424875259399
+mha_b16_s1k,1,reorder,128,64,8,,True,"remap: contiguous chunks, digits {d0} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",1.1224230527877808,1.1204999685287476,1.126188039779663
+mha_b16_s1k,1,reorder,64,64,4,,True,"remap: contiguous chunks, digits {d0} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]",0.983832985162735,0.9556099772453308,0.9881595075130463
+gqa4_b1_s16k,4,off,128,64,4,,True,,18.88898277282715,18.853930473327637,19.10290813446045
+gqa4_b1_s16k,4,off,128,64,8,,True,,31.72886848449707,31.401607513427734,31.88979148864746
+gqa4_b1_s16k,4,off,64,64,4,,True,,28.246702194213867,27.910152435302734,28.286684036254883
+gqa4_b1_s16k,4,force,128,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",19.266555786132812,19.1798038482666,19.323122024536133
+gqa4_b1_s16k,4,force,128,64,8,,True,"remap: forced, contiguous chunks, X=6, grid linearized",31.249740600585938,31.1195011138916,31.61136817932129
+gqa4_b1_s16k,4,force,64,64,4,,True,"remap: forced, contiguous chunks, X=6, grid linearized",28.202556610107422,27.9024600982666,28.50830078125
+gqa4_b1_s16k,4,auto,128,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",19.28199863433838,19.179943084716797,19.37614154815674
+gqa4_b1_s16k,4,auto,128,64,8,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",31.469152450561523,31.190807342529297,31.662443161010742
+gqa4_b1_s16k,4,auto,64,64,4,,True,"remap: contiguous chunks, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",28.402177810668945,27.847536087036133,28.520235061645508
+gqa4_b1_s16k,4,reorder,128,64,4,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",19.1992130279541,19.142626762390137,19.37986660003662
+gqa4_b1_s16k,4,reorder,128,64,8,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",31.580039978027344,31.50728988647461,31.84688377380371
+gqa4_b1_s16k,4,reorder,64,64,4,,True,"remap: contiguous chunks, digits {d0,d1} moved to the fastest positions, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]",28.112178802490234,27.587261199951172,28.48919105529785

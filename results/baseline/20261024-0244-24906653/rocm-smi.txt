@@ -1,0 +1,47 @@
+WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+
+
+
+============================ ROCm System Management Interface ============================
+============================== Version of System Component ===============================
+Driver version: 6.16.13
+==========================================================================================
+====================================== Product Info ======================================
+GPU[0]		: Card Series: 		AMD Radeon Graphics
+GPU[0]		: Card Model: 		0x74a0
+GPU[0]		: Card Vendor: 		Advanced Micro Devices, Inc. [AMD/ATI]
+GPU[0]		: Card SKU: 		N/A
+GPU[0]		: Subsystem ID: 	0x1000
+GPU[0]		: Device Rev: 		0x00
+GPU[0]		: Node ID: 		4
+GPU[0]		: GUID: 		58612
+GPU[0]		: GFX Version: 		gfx942
+GPU[1]		: Card Series: 		AMD Radeon Graphics
+GPU[1]		: Card Model: 		0x74a0
+GPU[1]		: Card Vendor: 		Advanced Micro Devices, Inc. [AMD/ATI]
+GPU[1]		: Card SKU: 		N/A
+GPU[1]		: Subsystem ID: 	0x1000
+GPU[1]		: Device Rev: 		0x00
+GPU[1]		: Node ID: 		5
+GPU[1]		: GUID: 		29097
+GPU[1]		: GFX Version: 		gfx942
+GPU[2]		: Card Series: 		AMD Radeon Graphics
+GPU[2]		: Card Model: 		0x74a0
+GPU[2]		: Card Vendor: 		Advanced Micro Devices, Inc. [AMD/ATI]
+GPU[2]		: Card SKU: 		N/A
+GPU[2]		: Subsystem ID: 	0x1000
+GPU[2]		: Device Rev: 		0x00
+GPU[2]		: Node ID: 		6
+GPU[2]		: GUID: 		36429
+GPU[2]		: GFX Version: 		gfx942
+GPU[3]		: Card Series: 		AMD Radeon Graphics
+GPU[3]		: Card Model: 		0x74a0
+GPU[3]		: Card Vendor: 		Advanced Micro Devices, Inc. [AMD/ATI]
+GPU[3]		: Card SKU: 		N/A
+GPU[3]		: Subsystem ID: 	0x1000
+GPU[3]		: Device Rev: 		0x00
+GPU[3]		: Node ID: 		7
+GPU[3]		: GUID: 		59984
+GPU[3]		: GFX Version: 		gfx942
+==========================================================================================
+================================== End of ROCm SMI Log ===================================

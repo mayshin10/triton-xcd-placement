@@ -1,0 +1,54 @@
+[
+ {
+  "shape": "small_n",
+  "runs": 3,
+  "measured_hit": 0.4809697885684003,
+  "hit_rate_spread": 0.000876743062050378,
+  "TCC_REQ": 8921656.0,
+  "TCC_HIT": 4291047.0,
+  "TCC_MISS": 4630609.0,
+  "pred_concurrent": 0.48784561206632515,
+  "pred_bound_inf": 0.48828125,
+  "pred_conc_A": 0.0,
+  "pred_conc_B": 0.9756912241326503
+ },
+ {
+  "shape": "gqa_kv_proj",
+  "runs": 3,
+  "measured_hit": 0.6682018266565236,
+  "hit_rate_spread": 0.024553969529850894,
+  "TCC_REQ": 35660344.0,
+  "TCC_HIT": 23828307.0,
+  "TCC_MISS": 11832037.0,
+  "pred_concurrent": 0.7754338325156681,
+  "pred_bound_inf": 0.80078125,
+  "pred_conc_A": 0.625,
+  "pred_conc_B": 0.9258676650313362
+ },
+ {
+  "shape": "square_tile128",
+  "runs": 3,
+  "measured_hit": 0.4461132905524771,
+  "hit_rate_spread": 0.0170528238088819,
+  "TCC_REQ": 138420792.0,
+  "TCC_HIT": 61751355.0,
+  "TCC_MISS": 76669437.0,
+  "pred_concurrent": 0.7095540364583335,
+  "pred_bound_inf": 0.9296875,
+  "pred_conc_A": 0.9531250000000002,
+  "pred_conc_B": 0.4659830729166667
+ },
+ {
+  "shape": "square_tile256",
+  "runs": 3,
+  "measured_hit": 0.5151986228504613,
+  "hit_rate_spread": 0.03636711469381271,
+  "TCC_REQ": 71319488.0,
+  "TCC_HIT": 36743702.0,
+  "TCC_MISS": 34575786.0,
+  "pred_concurrent": 0.5687094860434703,
+  "pred_bound_inf": 0.859375,
+  "pred_conc_A": 0.8835127220869406,
+  "pred_conc_B": 0.25390625
+ }
+]

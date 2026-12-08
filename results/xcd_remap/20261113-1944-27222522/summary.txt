@@ -1,0 +1,5 @@
+shape	stock_ms(g4)	best_noremap_ms(g)	best_remap_ms(g)	speedup_vs_stock	all_correct
+small_n	0.298	0.295(1)	0.283(4)	1.054	True
+gqa_kv_proj	0.840	0.840(4)	0.808(1)	1.039	True
+square_tile128	3.614	3.227(16)	3.116(4)	1.160	True
+square_tile256	2.999	2.929(1)	2.921(8)	1.027	True

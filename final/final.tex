@@ -1,0 +1,386 @@
+\documentclass[sigplan,screen]{acmart}
+\settopmatter{printfolios=true,printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[EECE 578A '26]{EECE 578A (2026W) Course Project}{December 2026}{Vancouver, BC, Canada}
+\acmYear{2026}
+\acmDOI{}
+\acmISBN{}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\raggedbottom
+\begin{document}
+% Let paragraphs and headings fill each column to the bottom (no blank gaps).
+\clubpenalty=0\widowpenalty=0\brokenpenalty=0\interlinepenalty=0\displaywidowpenalty=0\predisplaypenalty=0
+
+\title{Reuse-Aware Workgroup Placement for Chiplet-based GPUs}
+\subtitle{EECE 578 A: Optimizing Compilers (2026W) Project Final Report}
+\author{Minyoung Shin}
+\affiliation{
+  \institution{University of British Columbia}
+  \city{Vancouver}
+  \state{BC}
+  \country{Canada}
+}
+\email{myshin@ece.ubc.ca}
+
+\begin{abstract}
+On chiplet GPUs such as the AMD MI300A, each of the six compute dies (XCDs) has a private L2 cache, and the hardware dispatches workgroups to the dies in round-robin order. Workgroups that read the same data therefore usually run on different dies, and each die fetches that data separately over the fabric. Kernel authors work around this by renumbering workgroups by hand, which adds extra index arithmetic to each kernel and must be redone for every new kernel and possibly for new hardware, so it is hard to maintain.
+
+We present a compiler pass in Triton's AMD backend that derives
+workgroup placement from the kernel's index arithmetic. The pass
+interprets integer division and remainder operations on program IDs
+as a mixed-radix decomposition to identify programs that read the
+same data in their innermost loops. When a heuristic predicts a
+benefit, the pass permutes program IDs to place those programs on
+the same die. For kernels with independent programs, this permutation
+preserves correctness because each logical program executes exactly once.
+
+On an MI300A, the pass is never slower than stock Triton on eight GEMMs (1.03$\times$ geometric-mean speedup) and performs on par with hand-written remapping. On grouped-query decode attention, it gives a 1.25$\times$ geometric-mean speedup, within 2\% of hand-written remapping. On flash-attention prefill, it gains up to 4\% for sequences of up to 4K tokens and leaves longer sequences (8K--16K), which are compute bound, unchanged. The pass takes at most 1.4\,ms per kernel and adds no registers.
+
+\end{abstract}
+
+\begin{abstract}
+On chiplet GPUs such as the AMD MI300A, each compute die has a private L2 cache.
+Round-robin dispatch can spread workgroups that read the same
+input tiles across dies, causing each die to fetch its own copy.
+Kernel developers can reduce these repeated reads by manually
+remapping workgroups to tiles, but the mapping depends on how
+each kernel accesses its inputs.
+
+We present a compiler pass in Triton's AMD backend that derives
+workgroup placement from the kernel's index arithmetic. The pass
+interprets integer division and remainder operations on program IDs
+as a mixed-radix decomposition to identify programs that read the
+same data in their innermost loops. When a heuristic predicts a
+benefit, the pass permutes program IDs to place those programs on
+the same die. For kernels with independent programs, this permutation
+preserves correctness because each logical program executes exactly once.
+
+On the MI300A, the pass achieves geometric-mean speedups of
+1.25$\times$ and 1.27$\times$ over stock Triton for grouped-query
+decode attention with two head orderings, both within 2\% of
+hand-written placement. Across eight matrix multiplication benchmarks,
+it achieves a 1.03$\times$ geometric-mean speedup and cuts read
+requests from L2 to the fabric by up to about half. For FlashAttention
+prefill, it improves performance by up to 4\% on the tested sequences
+of up to 4K tokens and leaves the compute-bound 8K and 16K cases
+unchanged. Across the evaluated kernels, the pass takes at most
+1.4\,ms per kernel and does not increase register usage.
+\end{abstract}
+
+\keywords{Triton, compiler optimization, chiplet-based GPUs, workgroup placement, L2 cache locality}
+  
+\maketitle
+
+\section{Introduction}
+
+GPUs have reached the size limits of a single die, so recent data-center GPUs are built from several compute dies on one package, such as AMD's MI300 and NVIDIA's Blackwell~\cite{cdna3,mi300isscc,blackwellld}. AMD's MI300A has six accelerator complex dies (XCDs), each with 38 compute units and a private 4\,MB L2 cache, in front of a 256\,MB Infinity Cache and HBM shared by all dies~\cite{cdna3,mi300isca}. The hardware dispatches the workgroups of a kernel to the XCDs in round-robin order~\cite{rocmmodes}. By reading the XCD id register in every workgroup, we also verified on our MI300A that workgroup $h$ of a one-dimensional grid always runs on XCD $h \bmod 6$.
+
+This dispatch rule interacts badly with how kernels are written. Tiled kernels assign neighboring tiles to neighboring program IDs, and neighboring tiles usually share inputs. In a GEMM, the programs that compute one row of output tiles all read the same tile of $A$, and those that compute one column all read the same tile of $B$. Round-robin dispatch sends these programs to different dies, so each die fetches the shared tiles on its own over the fabric, and the L2 caches hold copies of the same tiles instead of different ones. Under round-robin dispatch, the six dies load 28 input tiles in total for the $4 \times 4$ grid of Figure~\ref{fig:intro}(a); giving each die a contiguous range of program IDs, as in Figure~\ref{fig:intro}(b), cuts this to 24. Grouped-query attention (GQA) has the same problem: the query heads of one group all read the same keys and values, but their programs are consecutive or a fixed stride apart, so round-robin dispatch spreads them over different dies as well.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_intro.pdf}
+\caption{Placement of a $4 \times 4$ GEMM grid on the six-die MI300A: (a) stock round-robin dispatch, (b) a contiguous range of program IDs per XCD. Each cell is a program ID, colored by the XCD it runs on; the programs in one row share a tile of $A$, and those in one column share a tile of $B$.}\label{fig:intro}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/fig_flow.pdf}
+\caption{Flow of the \code{XCDPlacement} pass. The pass takes Triton GPU IR and runs four analyses in order: (1) whether the programs are independent, (2) how the program ID splits into digits, (3) which tiles several programs load, and (4) whether remapping pays off for the number of compute chiplets (XCDs) on the device. Only if all four succeed does it (5) rewrite the program IDs with a bijection; otherwise (dashed arrows) it keeps the original program IDs and the IR is unchanged.}\label{fig:flow}
+\end{figure*}
+
+Kernel authors have started to fix this by hand. The attention kernels of \cite{shfm}, the HipKittens kernels~\cite{hipkittens}, the GEMMs in Triton's \code{triton\_kernels} library~\cite{tritonkernels} and several other code bases~\cite{aiter,metaamd} renumber program IDs at the start of the kernel so that the programs that share data run on one die. Each of these renumberings is a few lines of integer arithmetic written for one kernel, and most of them fix the number of dies at eight, which is wrong on the six-die MI300A. SwizzlePerf~\cite{swizzleperf} automates the search for such renumberings by having a language model propose source edits, ranked by profiled L2 hit rate and checked only by testing.
+
+We instead make the renumbering a compiler decision. Our pass reads the index arithmetic of the kernel, which already states which programs touch which data, and generates the renumbering itself.\footnote{Publicly available at \url{https://github.com/mayshin10/triton-xcd-placement}.} Our contributions are:
+\begin{itemize}
+\item An analysis that reads the division and remainder chains on \code{program\_id} as a mixed-radix decomposition and, from the index expression of every load, computes which programs share it.
+\item A bijective rewrite of \code{program\_id}, applied only where a criterion predicts a gain and never to kernels whose programs may wait on each other, so it can be enabled for any kernel without manual review.
+\item An evaluation on an MI300A, where the pass is never slower than stock Triton on eight GEMMs, comes within 2\% of hand-written placement on decode attention, and always chooses one of the fastest candidate mappings.
+\end{itemize}
+
+\section{Background}
+
+\subsection{Program IDs and Tile Ordering in Triton}\label{sec:bg-triton}
+
+A Triton~\cite{triton} kernel launches a grid of programs, each responsible for one output tile. In a one-dimensional launch grid, each program obtains its ID from \code{tl.program\_id(0)} and uses integer arithmetic to map that ID to a tile. For example, the Triton matrix multiplication (GEMM) tutorial~\cite{tritontutorial} maps a linear program ID \code{pid} to the output tile coordinates \code{pid\_m} and \code{pid\_n}. Its grouped ordering traverses \code{GROUP\_SIZE\_M} rows within a column before moving to the next column, with a smaller group at the boundary if needed. Programs in the same column of a group read the same tiles of the input matrix $B$, so assigning them consecutive IDs increases their opportunity to reuse those tiles in L2.
+
+Like CUDA, which requires thread blocks to be executable independently and in any order~\cite{cudaguide}, Triton makes no guarantee about the order or concurrency of programs. For kernels with independent programs, the mapping from hardware workgroups to logical program IDs can therefore be permuted without changing the result: each logical program still computes its original tile exactly once. This flexibility lets the compiler change which die computes a tile to improve cache reuse. The exception is kernels whose programs communicate through memory, for example with a spin lock or a persistent loop that claims work with atomics~\cite{persistent,streamk}. There, a permutation can change which program waits for which, so the pass leaves such kernels unchanged (Section~\ref{sec:legality}).
+
+\subsection{Workgroup Placement and L2 Reuse}
+
+Placing the workgroups that read the same tile on one die is necessary for L2 reuse but not sufficient: within a die, reuse also depends on how closely these workgroups are dispatched~\cite{ctaclustering,lee14bcs,paver}. When they are far apart in the dispatch order, memory accesses by intervening workgroups can evict the tile before it is reused. In grouped-query decode attention, for example, workgroups for query heads in the same group read the same keys and values, but their program IDs can be separated by a stride. Placing them on the same die and close together in its dispatch order increases the chance of L2 reuse.
+
+\section{Design and Implementation}
+
+Figure~\ref{fig:flow} shows the flow of the \code{XCDPlacement} pass. Legality analysis checks that the programs are independent (Section~\ref{sec:legality}), program ID decomposition analysis splits the program ID into digits (Section~\ref{sec:digits}), and tile reuse analysis finds the loads whose tiles several programs share (Section~\ref{sec:shared}). Placement benefit analysis then decides, from the number of XCDs, whether remapping pays off (Section~\ref{sec:benefit}); if it does, the pass rewrites the program IDs (Section~\ref{sec:mapping}), and otherwise it keeps the original ones. The rewrite is always a bijection of the program IDs, so a wrong decision can make a kernel slower but never incorrect.
+
+\subsection{Legality Analysis}\label{sec:legality}
+
+Permuting program IDs preserves the result of a kernel whose programs do not depend on each other's progress (Section~\ref{sec:bg-triton}). The pass therefore skips kernels with a compare-and-swap, an atomic whose result is used, or a while loop, because a program spinning on a flag set by another program can deadlock once the dispatch order changes. It also skips persistent kernels, which already fix their own placement by looping over tiles with a stride of \code{num\_programs}. For the other kernels, the rewrite maps the program IDs $[0, N)$ onto themselves, where $N$ is \code{num\_programs}, so every fact that later passes derive about the range of \code{program\_id} stays true.
+
+\subsection{Program ID Decomposition Analysis}\label{sec:digits}
+
+The pass reads the integer divisions and remainders applied to \code{program\_id} as a mixed-radix decomposition
+\[ \mathit{pid} = \sum_j d_j B_j, \qquad 0 \le d_j < r_j = B_{j+1}/B_j, \]
+with digits $d_j$, radices $r_j$ and digit boundaries $1 = B_0 < B_1 < \dots < B_T$. The boundaries are products of values that do not depend on \code{program\_id}, such as constants or kernel arguments. For example, \code{pid\_n = pid \% num\_pid\_n} and \code{pid\_m = pid // num\_pid\_n} are the two digits of a GEMM program ID, with $B_1 = \mathit{num\_pid\_n}$. Algorithm~\ref{alg:digits} finds these boundaries.
+
+\begin{algorithm}[t]
+\caption{Program ID decomposition analysis.}\label{alg:digits}
+\small
+\begin{algorithmic}[1]
+\Require
+\begin{tabular}[t]{@{}l@{\quad}l@{}}
+  $\mathit{pid}$ & the \code{program\_id}; $u, k$ do not depend on it \\
+  $V[x]$ & abstract value of $x$ over the digits of $\mathit{pid}$ \\
+  \textsc{Div}$(V, u)$ & $V$ divided by $u$ \\
+  \textsc{Rem}$(V, u)$ & $V$ modulo $u$ \\
+  \textsc{Opaque}$(x)$ & only the digits that $x$'s operands use
+\end{tabular}
+\Ensure $B$: the sorted digit boundaries, or \textsc{Fail}
+\State $V[\mathit{pid}] \gets \mathit{pid}$ \Comment{all digits}
+\ForAll{$x$ computed from $\mathit{pid}$, operands before uses}
+  \If{$x = a / u$} $V[x] \gets \Call{Div}{V[a], u}$
+  \ElsIf{$x = a \bmod u$} $V[x] \gets \Call{Rem}{V[a], u}$
+  \ElsIf{$x = a \cdot k$ or $x = a + k$} $V[x] \gets V[a]$ \Comment{record $k$}
+  \ElsIf{$x = a + b$} $V[x] \gets V[a] \cup V[b]$
+  \Else{} $V[x] \gets \Call{Opaque}{x}$
+  \EndIf
+\EndFor
+\State $B \gets$ the digit boundaries in all $V[x]$, sorted
+\If{two boundaries cannot be ordered} \Return \textsc{Fail} \EndIf
+\State \Return $B$
+\end{algorithmic}
+\end{algorithm}
+
+It visits every value computed from \code{program\_id}, operands before uses (line~2), and keeps for each value $x$ an abstract value $V[x]$: which digits of \textit{pid} $x$ uses, and with what factor. A division by $u$ drops the digits below $u$, and a remainder by $u$ keeps only those (lines~3--4). Multiplying by or adding $k$ keeps the digits (line~5), and a sum keeps those of both operands (line~6). The factors keep the analysis exact: for a query head $\mathit{hq} = 4\,\mathit{hkv} + g$ with key-value head $\mathit{hkv}$ and $g < 4$, $\mathit{hq}/4$ gives back exactly the digits of $\mathit{hkv}$. Any other operation, such as a select or a minimum, is opaque (line~7) and keeps only which digits it uses.
+
+One heuristic handles the grouped GEMM ordering, whose group size is \code{min(num\_pid\_m - first\_pid\_m, GROUP\_SIZE\_M)}: a divisor $\min(x, u)$ is read as $u$, which is exact for every group but the last.
+
+Finally, the pass sorts all boundaries (lines~10--11), assuming that a run-time value is larger than any constant, so that $4 < 4 \cdot \mathit{num\_pid\_n}$. If two boundaries cannot be ordered, it keeps the original program IDs.
+
+\subsection{Tile Reuse Analysis}\label{sec:shared}
+
+For every global load, the pass walks back from the address through pointer arithmetic, splats, broadcasts and loop-carried pointers to the integers that depend on \code{program\_id}, and collects the digits they use. Programs that differ only in digits the load does not use read the same addresses, so a load with an unused digit is \emph{shared}, and these programs are its \emph{sharers}. A load whose address comes from memory, as in paged attention, is treated as private. Only the loads of the innermost loops count, because they carry almost all of the traffic, such as the key and value tiles in decode attention.
+
+In the tutorial GEMM with \code{GROUP\_SIZE\_M}$=4$, the digits are the row within a group ($B_1 = 4$), the column ($B_2 = 4 \cdot \mathit{num\_pid\_n}$) and the group. The load of $A$ does not use the column digit, and the load of $B$ uses only the column digit. In split-K decode attention in vLLM's order, the digits are the batch, the head within its group, the group and the split, and the key and value loads do not use the head-within-group digit.
+
+\subsection{Placement Benefit Analysis}\label{sec:benefit}
+
+If no load of the innermost loops is shared, the pass keeps the original program IDs. Otherwise it checks whether giving each of the $X$ XCDs a contiguous chunk of program IDs (Section~\ref{sec:mapping}) pays off. If the sharers of a load are already consecutive within digit~0, round-robin dispatch already places about $r_0/X$ of them on every XCD, and chunking can lower the miss fraction of that load by only about $(X-1)/r_0$. Across the GEMM and attention kernels of Section~\ref{sec:eval}, chunking almost always gained when $r_0 \le 16$, lost up to 5\% when $r_0 \ge 64$, and was mixed in between. The pass therefore remaps such kernels only if $(X-1)/r_0 \ge 0.1$, that is, $r_0 \le 50$ on the MI300A; this threshold is fitted to these measurements, not derived. When $r_0$ is a constant, the pass decides at compile time. When it is a run-time value, such as the number of query blocks in attention, the pass emits the check in the kernel as a \emph{guard}, a comparison and a select.
+
+\subsection{Rewriting Program IDs}\label{sec:mapping}
+
+Each program receives a hardware program ID $h$ at launch. The pass replaces every use of \code{program\_id} by a logical ID $f(h)$, where $f$ is the composition of two bijections of $[0, N)$. The first gives XCD $i$ the logical IDs $[iP, (i+1)P)$ in order, with $P = \lceil N/X \rceil$ and the usual correction when $X$ does not divide $N$. Programs that are close in logical order then run on one XCD and, because each XCD starts its programs in order, at about the same time.
+
+The second bijection is needed when the kernel's own order spreads the sharers apart, that is, when no shared load has an unused digit~0. The pass then takes the shared load with the largest tile and moves the digits it does not use to the fastest-varying positions: it decodes the logical ID in the new digit order and re-encodes it in the original one, with the radices $r_j$ computed at run time. This is a bijection of $[0, \prod_j r_j)$. The generated code applies it only to the full blocks of the top digit and only when $\prod_j r_j = B_T$; otherwise it uses the logical ID unchanged. All divisors are clamped to at least one. In vLLM-order decode attention, this makes the heads of a group consecutive, so they share their keys and values in one L2.
+
+\subsection{Multi-dimensional grids}
+
+We measured that the MI300A dispatches a two- or three-dimensional grid of size $n_x \times n_y \times n_z$ in x-fastest order: program $(x, y, z)$ goes to XCD $(x + y\,n_x + z\,n_x n_y + o) \bmod 6$ for a fixed offset $o$, on eight grid shapes with four launches each. The pass therefore treats the three program IDs as the digits of one linear ID $x + y\,n_x + z\,n_x n_y$, with boundaries $1$, $n_x$ and $n_x n_y$, runs the same analysis and rewrite on it, and splits the result back into three IDs. An axis that the kernel does not read is taken to have size one in the analysis, but the rewrite uses the real sizes, so it stays a bijection for any launch.
+
+\subsection{Implementation}
+
+The pass, \code{tritonamdgpu-xcd-placement}, is about 1100 lines of C++ in Triton's AMD backend and runs at the start of the Triton GPU IR (TTGIR) pipeline, before coalescing and pipelining. It reads the XCD count from the topology that the GPU driver (KFD) reports, and the count is part of the compilation cache key. A backend option turns the pass off or forces each alternative mapping for the ablations of Section~\ref{sec:eval}. The pass reports, for every load, the digits it uses and its sharers as MLIR remarks on the Python source line.
+
+We wrote the pass, its tests and the benchmark scripts. The GEMM is the kernel of the Triton matrix-multiplication tutorial, with an optional hand-written remap as the baseline, and the decode and flash-attention kernels follow vLLM's split-K decode attention and a standard Triton forward kernel.
+
+\section{Evaluation}\label{sec:eval}
+
+\subsection{Setup}
+
+All measurements use one MI300A GPU (ROCm 7.2, Triton built from source at commit \code{1d503a35}). Every configuration of a workload is timed in seven interleaved rounds in shuffled order, and we report the median, since back-to-back repetitions drifted by up to 7\%. The baseline is stock Triton, the same kernel source with the pass off, at its best configuration; ratios across workloads are summarized with the geometric mean. Table~\ref{tab:workloads} lists the GEMM shapes. The attention kernels have $G = H_Q/H_{KV}$ query heads per key-value head and head dimension 128. The GEMMs, in fp16 with fp32 accumulation, are tuned over two tiles ($128 \times 128 \times 64$ and $256 \times 256 \times 64$) and four group sizes (1, 4, 8 and 16); the decode kernels over the number of splits (8 or 32) and the key block (64 or 128); and the flash-attention kernels over three block and warp configurations. Every variant gets the same tuning, so each speedup compares the best configuration of one variant with the best of the other. The figures and the numbers in the text come from the last of four evaluation runs; the geometric means of the four runs agree within 0.025.
+
+\begin{table*}[t]\small
+\begin{minipage}[t]{\columnwidth}
+\caption{GEMM workloads, $M \times N \times K$ in fp16 (1K${}=1024$).}\label{tab:workloads}
+{\renewcommand{\arraystretch}{1.125}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+Name & $M$ & $N$ & $K$ \\
+\midrule
+small\_n      & 32K &  256 & 4K \\
+gqa\_kv\_proj & 32K &   1K & 4K \\
+square4k      &  4K &   4K & 4K \\
+square8k      &  8K &   8K & 8K \\
+wide\_mn      & 16K &  16K & 4K \\
+decode\_ffn   & 256 &  28K & 8K \\
+wide\_n       &  4K &  56K & 4K \\
+tall\_m       & 64K &   2K & 2K \\
+\bottomrule
+\end{tabular*}}
+\end{minipage}\hfill
+\begin{minipage}[t]{\columnwidth}
+\caption{Pass decisions (compile only, gfx942, $X = 6$).}\label{tab:decisions}
+\begin{tabular*}{\columnwidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+Kernel & Decision \\
+\midrule
+GEMM, group 1, 4, 8 & remap, chunks \\
+Decode, vLLM order & remap, chunks + reorder \\
+Decode, head-inner order & remap, chunks \\
+Flash-attention prefill & remap, chunks, guarded \\
+Decode, head-packed & keep (no shared load in loop) \\
+Decode, hand-placed & keep (no shared load) \\
+Reduction, element-wise, softmax & keep (no shared load) \\
+Spin lock & skip (while loop) \\
+Persistent kernel & skip (\code{num\_programs} in loop) \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
+
+\subsection{Correctness}
+
+Eight lit tests check the rewritten IR and the cases the pass must skip. On the GPU, a kernel in which every program counts its original ID with an atomic add checks that the mapping is a permutation for every $N \le 2000$, a kernel with the decode index pattern checks the reordering on six shapes, including ones where the guard must fall back, and a three-dimensional kernel checks the linearized mapping on seven grid shapes. Every GEMM and decode output of every evaluated configuration matched PyTorch, and the AMDGCN of every kernel had the same buffer and global memory instructions with and without the pass.
+
+\subsection{Decisions}
+
+Table~\ref{tab:decisions} lists the decision for fifteen kernels. The pass remaps the GEMMs, both decode orders and the flash-attention kernel, reorders the digits only for the vLLM order, keeps the head-packed and hand-placed decode kernels unchanged, and skips the spin lock and the persistent kernel.
+
+\subsection{GEMM}
+
+Over the eight GEMMs (Figure~\ref{fig:gemm}), the pass is 1.00--1.13$\times$ faster than stock Triton, 1.03$\times$ on the geometric mean, and never slower. Hand-written XCD-contiguous placement gives 1.04$\times$, the same within 0.4\%.
+
+The gain is small because these GEMMs are compute bound and most L2 misses hit the Infinity Cache; the largest gain, 1.13$\times$, is on the decode-sized GEMM, which is the most memory bound. Hardware counters show where the time goes (Table~\ref{tab:gemmcnt}). On every workload the pass raises the L2 hit rate, from 0.48--0.69 to 0.63--0.82, and cuts the read requests that leave L2 for the fabric by 1.4--2.1$\times$. Halving fabric reads on the largest square GEMM gives no speedup, because its misses are already served by the Infinity Cache in time.
+
+The same hand-written remapping with eight dies, the assumption of \code{triton\_kernels}, is 0.98--1.01$\times$ (0.99$\times$ geometric mean), slower than doing nothing on six of the eight workloads. With eight chunks on six dies, the programs of one chunk run on three different dies, so sharers are no more together than in the stock order.
+
+\subsection{GQA decode attention}
+
+On six split-K decode shapes with group sizes 4 to 8 (Figure~\ref{fig:decode}) the pass speeds up the per-head kernel by 1.25$\times$ in vLLM's order and 1.27$\times$ in the head-inner order, against the faster of the two stock orders, while the hand-written placement gives 1.27$\times$. The gain is largest for $G = 4$ (1.39--1.52$\times$) and falls to 1.05--1.18$\times$ for $G \ge 6$.
+
+The counters explain the gap. Stock vLLM order sends 6.5--12.7 million read requests to the fabric per call and the head-inner order up to 12.9 million, with L2 hit rates as low as 0.004, because the heads of a group sit on consecutive or $B$-apart programs that round-robin dispatch spreads over all dies. With the pass, every shape reaches 2.1 million requests, the same as the head-packed kernel, which reads each key and value exactly once. Chunking alone, without the digit reordering, gives only 1.14$\times$ in vLLM's order and is slower than stock on one shape (0.90$\times$), because the heads of a group, $B$ programs apart, land on one die but not at the same time. The head-packed kernel, which loads keys and values once for all heads of a group and uses matrix instructions for them, is faster still for $G \ge 6$ (1.29--1.48$\times$); placement reaches the same fabric traffic without rewriting the kernel, but not the same arithmetic efficiency.
+
+\subsection{Flash-attention prefill}
+
+The flash-attention forward kernel has a two-dimensional grid of query blocks and batch-head pairs, and all query blocks of a head, as well as the $G$ heads of a group, read the same keys and values. On five shapes with sequence lengths from 1K to 16K and $G$ from 1 to 8, the pass linearizes the grid and remaps it when the query blocks of a head number at most 50. With 32 query blocks per head it is 1.02--1.04$\times$ faster than stock and raises the L2 hit rate (from 0.80 to 0.93 for multi-head attention); with 8 it gains 0--3\%, varying between runs. With 64 or 128 query blocks the guard keeps the identity mapping, and forcing the remap is 0.98--0.99$\times$ even though it cuts fabric reads by about 20\%: these kernels are compute bound, and their L2 hit rate is already 0.95 without the pass.
+
+\subsection{Ablations}
+
+Three checks isolate the effect of the placement. First, the \code{placebo} mode, which inserts all of the pass's code but selects the original program ID at run time, is 0.999--1.003$\times$ on the GEMMs and decode attention, so the gains come from the placement and not from the code. Second, a kernel that records the XCD of every program confirms that the guard works as designed: with 8 to 50 programs per run of sharers the programs land on the dies of the chunked mapping, and with 51 or more on the dies of the identity mapping. Third, timing the same kernel compiled with and without 64-byte loop alignment differs by up to 0.7\%, and the same configuration differs by up to 1.4\% between runs of different binaries, which bounds the noise of single comparisons.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_gemm.pdf}
+\caption{GEMM speedup over stock Triton, each variant at its best tile and group size. Hand-written placement uses the device's six XCDs ($X{=}6$) or eight ($X{=}8$), as assumed by \code{triton\_kernels}.}\label{fig:gemm}
+\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_decode.pdf}
+\caption{GQA decode speedup over the faster stock head order, per shape (group size $G$, batch, sequence length). The head-packed kernel is a different kernel that computes all heads of a group in one program.}\label{fig:decode}
+\end{figure}
+\begin{table}[t]\small
+\caption{GEMM L2 hit rate and L2 read requests to the fabric (millions), best configuration of stock Triton and the pass.}\label{tab:gemmcnt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{L2 hit} & \multicolumn{2}{c}{Fabric reads (M)} \\
+Workload & stock & pass & stock & pass \\
+\midrule
+small\_n & 0.48 & 0.63 & 4.5 & 3.2 \\
+gqa\_kv\_proj & 0.64 & 0.82 & 12.4 & 6.1 \\
+square4k & 0.66 & 0.80 & 5.8 & 3.3 \\
+square8k & 0.53 & 0.77 & 32.4 & 15.3 \\
+decode\_ffn & 0.50 & 0.72 & 7.5 & 4.1 \\
+tall\_m & 0.67 & 0.77 & 11.8 & 7.6 \\
+wide\_mn & 0.61 & 0.78 & 54.6 & 28.7 \\
+wide\_n & 0.69 & 0.81 & 36.8 & 21.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compile time and code size}
+
+To check that the pass costs little outside the kernel, we compiled the fifteen kernels of Table~\ref{tab:decisions} for gfx942 with the pass off and on, without the compilation cache, seven times each in shuffled order on a CPU node, and read the time of every MLIR pass in three further compilations. Table~\ref{tab:ctime} shows the result. The pass itself takes at most 1.4\,ms per kernel, at most 0.54\% of the compile time. For the kernels it rewrites, the whole compilation takes 23--49\,ms (5--11\%) longer, and the MLIR timing places this time in the passes that follow, which now also process the remap code. For the kernels it leaves unchanged, the MLIR passes take the same time with and without the pass, so their end-to-end differences are noise; the compile node was shared, so the medians are reliable only to a few milliseconds.
+
+The remap code runs once per program before the main loop. It adds 26--29 instructions to the GEMMs and to decode in the head-inner order (0.7--2.2\%), 77 to flash attention, whose grid is linearized and guarded (1.9\%), and 168 to decode in vLLM's order, which also reorders the digits (4.1\%). It changes the register count of no kernel, so occupancy is unchanged, and the placebo mode above shows that these instructions cost no measurable run time.
+
+\begin{table}\small
+\caption{Compile time (median of 7, ms) without and with the pass, time of the pass itself, and instructions added to the AMDGCN.}\label{tab:ctime}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Kernel & off & pass on & pass & added inst. \\
+\midrule
+GEMM, group 4 & 228 & 252 & 1.2 & 26 \\
+GEMM, $256^2$ tile & 515 & 564 & 1.2 & 26 \\
+Decode, vLLM order & 638 & 670 & 1.0 & 168 \\
+Decode, head-inner & 642 & 684 & 0.8 & 29 \\
+Flash attention & 632 & 672 & 1.4 & 77 \\
+Decode, head-packed & 347 & 385 & 1.0 & 0 \\
+Element-wise & 44 & 43 & 0.1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Choice against the measured optimum}
+
+The pass chooses among three mappings: the identity, XCD chunks, and chunks with digit reordering. To check its choice, a second evaluation run forced each alternative, including the reordering the pass rejects for GEMMs. Forced reordering is 0.90--1.03$\times$ on the GEMMs (geometric mean 1.00$\times$), worst on the widest one, because it makes the programs that share $A$ consecutive at the cost of spreading those that share $B$. Over both runs, the mapping the pass chose was within 2\% of the fastest candidate in all 32 kernel and shape combinations. In the head-inner order the pass chooses chunks alone, the same code as the forced-chunks variant, and the two differ by at most 0.8\%, which bounds the measurement noise. The only case where a different mapping is measurably faster is decode in vLLM order with batch 4, where chunking alone is 1.3--1.5\% faster: the heads of a group are only four programs apart, so chunking already puts them on one die at the same time and the reordering only adds instructions.
+
+\subsection{Limitations}
+
+All results come from one six-die GPU, one ROCm version and one Triton commit. The eight-die experiments only show what a mapping written for eight dies does on six; the pass reads the die count from the device, but we could not test it on a GPU with a different count. The threshold of the guard, $(X-1)/r_0 \ge 0.1$, was fitted to measurements on the same kernels that the evaluation uses, so the flash-attention results near the threshold, with 8 to 64 query blocks per head, are not an independent test of it. The workloads are kernels written or adapted for this project rather than a benchmark suite, and real decode kernels use paged key-value caches, whose addresses come from memory and which the pass therefore treats as private; it would leave such kernels unchanged. Finally, the analysis gives up when it cannot order two run-time boundaries, which did not happen in these kernels but would in index arithmetic that mixes several unrelated run-time sizes.
+
+\section{Related Work}
+
+\textbf{Thread-block placement on monolithic GPUs.} Most prior work changes the hardware scheduler of a single-die GPU and is evaluated in simulation: block CTA scheduling~\cite{lee14bcs}, OWL~\cite{owl}, CCWS~\cite{ccws}, DYNCTA~\cite{dyncta}, LaPerm~\cite{laperm} and PAVER~\cite{paver} group or throttle thread blocks so that those that share data hit in the same cache. Locality-aware CTA clustering~\cite{ctaclustering} groups thread blocks that share data on one SM in software; because NVIDIA's dispatcher is not deterministic, it needs agent thread blocks that fetch work, while the deterministic dispatch of the MI300A allows a static permutation. SM-centric transformations~\cite{smcentric} and persistent kernels~\cite{persistent,streamk} give the program control over which SM runs which task. Tile swizzling in CUTLASS~\cite{cutlass} and Triton~\cite{tritontutorial} improves L2 reuse but assumes one L2 shared by all programs.
+
+\textbf{Workgroup placement on the MI300.} The MI300 gives each XCD a private L2~\cite{cdna3,mi300isscc,mi300isca,rocmtuning,upm}. For the MI300 and its successors, placement has been written by hand for attention~\cite{shfm}, in HipKittens~\cite{hipkittens,thunderkittens}, in Triton's own libraries~\cite{tritonkernels}, in AITER~\cite{aiter} and in Meta's MI350X kernels~\cite{metaamd}, each time for one kernel and usually for one die count; SwizzlePerf~\cite{swizzleperf} searches for it with a language model, and tritonBLAS~\cite{tritonblas} selects the workgroup mapping of GEMMs with an analytical model. This pass is, to our knowledge, the first to derive the placement from the index arithmetic of an arbitrary kernel in a compiler.
+
+\section{Lessons Learned}\label{sec:lessons}
+
+The project started as a different idea, choosing the number of software-pipelining~\cite{twill} buffers per operand from its reuse. Its measurements established the deterministic dispatch and showed that the analysis predicts L2 hits, but the sweep showed that two stages already hide the load latency of competitive GEMM tiles. We would have found this a month earlier by measuring the latency under load before designing the cost model. The pass also does not yet model concurrency explicitly: it reorders digits by a structural rule rather than by comparing how many sharers run at the same time under each candidate, which the decode results show matters.
+
+Two lessons concern measurement. Differences of 1--2\% between two binaries turned out to be noise from code layout and run-to-run variation, not effects of placement; a 1.4\% slowdown of long flash-attention kernels was first explained by placement, and only the placebo mode, which runs the same binary with the identity mapping, showed otherwise. We would now build the placebo and the noise floor first. Second, a passing test must also be shown able to fail: an early bijection test used a load that the compiler deleted, so it passed for any mapping.
+
+\section{Goals}
+
+The 75\% goal of the proposal, per-operand buffering in the pipeliner, ended in the negative result explained in Section~\ref{sec:lessons}. The revised 100\% goal from the check-in is met: the pass decides from the IR alone whether and how to remap, it matches hand-written placement on decode attention (within 2\%), and it is never more than 2\% slower than the best tuned stock GEMM (it is never slower). The pass also handles multi-dimensional grids and flash attention, which goes beyond the check-in plan, and its compile-time cost was measured. The 125\% goal, Stream-K style work distribution, was not attempted; the time went into the guard, the ablations and the two-dimensional grids instead, which we judged more useful for showing that the decision itself is sound.
+
+\section{AI Use}
+
+We used Claude Code (Claude Opus 5.5; Claude Haiku 5.5 for sub-agents in one session) as a coding agent throughout the project. It wrote the Slurm jobs and the measurement scripts, most of the pass's C++ and its lit tests, and first drafts of the documents, which we then edited. Its log, with every job and every error, is in \code{logs/agent\_log.md}. We did not take its claims on trust: we checked each one against a measurement or an IR dump before it went into this report. This mattered most for small performance differences. The agent sometimes explained differences of 1--2\% as effects of placement, and only the placebo mode showed that they were run-to-run noise. The full logs of all 14 sessions are in \code{logs/ai\_sessions/}, with a per-session token table in the README. Counted from these logs, the sessions made 1{,}035 API calls and used 2{,}480 uncached input tokens, 2.64\,M cache-write tokens, 194.7\,M cache-read tokens and 0.97\,M output tokens.
+
+\section{Conclusion}
+
+A compiler can derive chiplet-aware placement from the index arithmetic that kernels already contain. On the MI300A the derived placement matches hand-written placement on GEMMs and decode attention, never slows a GEMM, and adapts to the number of dies, unlike hand-written placement that assumes eight. The decision costs about a millisecond of compile time and a few dozen instructions that run once per program. It does not yet reason about which programs run at the same time, which the decode kernels show also decides whether sharing turns into cache hits.
+
+\bibliographystyle{ACM-Reference-Format}
+\begin{thebibliography}{99}
+\bibitem{owl} Adwait Jog, Onur Kayiran, Nachiappan Chidambaram Nachiappan, Asit K. Mishra, Mahmut T. Kandemir, Onur Mutlu, Ravishankar Iyer, and Chita R. Das. 2013. OWL: Cooperative Thread Array Aware Scheduling Techniques for Improving GPGPU Performance. In \emph{ASPLOS}.
+\bibitem{mi300isscc} Alan Smith et al. 2024. AMD Instinct MI300 Series Modular Chiplet Package -- HPC and AI Accelerator for Exa-Class Systems. In \emph{ISSCC}.
+\bibitem{mi300isca} Alan Smith, Gabriel H. Loh, Michael J. Schulte, Mike Ignatowski, Samuel Naffziger, Mike Mantor, Mark Fowler, et al. 2024. Realizing the AMD Exascale Heterogeneous Processor Vision. In \emph{ISCA}.
+\bibitem{aiter} AMD. 2025. AITER: AI Tensor Engine for ROCm. \url{https://github.com/ROCm/aiter}
+\bibitem{rocmtuning} AMD. 2025. AMD Instinct MI300X Workload Optimization. \emph{ROCm Documentation}. \url{https://rocm.docs.amd.com/en/latest/how-to/tuning-guides/mi300x/workload.html}
+\bibitem{rocmmodes} AMD. 2025. Deep Dive into the MI300 Compute and Memory Partition Modes. \emph{ROCm Blogs}. \url{https://rocm.blogs.amd.com/software-tools-optimization/compute-memory-modes/README.html}
+\bibitem{cdna3} AMD. 2023. \emph{AMD CDNA 3 Architecture}. White paper.
+\bibitem{ctaclustering} Ang Li, Shuaiwen Leon Song, Weifeng Liu, Xu Liu, Akash Kumar, and Henk Corporaal. 2017. Locality-Aware CTA Clustering for Modern GPUs. In \emph{ASPLOS}.
+\bibitem{metaamd} Architecting for Hardware Diversity: Meta's End-to-End Co-Design for High-Performance AI Training on AMD GPUs. 2026. arXiv:2610.22230.
+\bibitem{swizzleperf} Arya Tschand et al. 2025. SwizzlePerf: Hardware-Aware LLMs for GPU Kernel Performance Optimization. In \emph{NeurIPS Workshop on ML for Systems}.
+\bibitem{thunderkittens} Benjamin F. Spector et al. 2025. ThunderKittens: Simple, Fast, and Adorable AI Kernels. In \emph{ICLR}.
+\bibitem{smcentric} Bo Wu, Guoyang Chen, Dong Li, Xipeng Shen, and Jeffrey S. Vetter. 2015. Enabling and Exploiting Flexible Task Assignment on GPU through SM-Centric Program Transformations. In \emph{ICS}.
+\bibitem{paver} Devashree Tripathy, Amirali Abdolrashidi, Laxmi Narayan Bhuyan, Liang Zhou, and Daniel Wong. 2021. PAVER: Locality Graph-Based Thread Block Scheduling for GPUs. \emph{ACM TACO}.
+\bibitem{hipkittens} HipKittens: Fast and Furious AMD Kernels. 2025. arXiv:2511.08083.
+\bibitem{upm} Jacob Wahlgren, Gabin Schieffer, Ruimin Shi, Edgar A. Le\'on, Roger Pearce, Maya Gokhale, and Ivy Peng. 2025. Dissecting CPU-GPU Unified Physical Memory on AMD MI300A APUs. arXiv:2508.12743.
+\bibitem{laperm} Jin Wang, Norm Rubin, Albert Sidelnik, and Sudhakar Yalamanchili. 2016. LaPerm: Locality Aware Scheduler for Dynamic Parallelism on GPUs. In \emph{ISCA}.
+\bibitem{persistent} Kshitij Gupta, Jeff A. Stuart, and John D. Owens. 2012. A Study of Persistent Threads Style GPU Programming for GPGPU Workloads. In \emph{Innovative Parallel Computing (InPar)}.
+\bibitem{lee14bcs} Minseok Lee, Seokwoo Song, Joosik Moon, John Kim, Woong Seo, Yeon-Gon Cho, and Soojung Ryu. 2014. Improving GPGPU Resource Utilization through Alternative Thread Block Scheduling. In \emph{HPCA}.
+\bibitem{streamk} Muhammad Osama, Duane Merrill, Cris Cecka, Michael Garland, and John D. Owens. 2023. Stream-K: Work-Centric Parallel Decomposition for Dense Matrix-Matrix Multiplication on the GPU. In \emph{PPoPP}.
+\bibitem{cutlass} NVIDIA. 2025. CUTLASS: CUDA Templates for Linear Algebra Subroutines. \url{https://github.com/NVIDIA/cutlass}
+\bibitem{cudaguide} NVIDIA. 2025. \emph{CUDA C++ Programming Guide}. \url{https://docs.nvidia.com/cuda/cuda-c-programming-guide/}
+\bibitem{dyncta} Onur Kayiran, Adwait Jog, Mahmut T. Kandemir, and Chita R. Das. 2013. Neither More Nor Less: Optimizing Thread-Level Parallelism for GPGPUs. In \emph{PACT}.
+\bibitem{shfm} Optimizing Attention on GPUs by Exploiting GPU Architectural NUMA Effects. 2025. arXiv:2511.02132.
+\bibitem{triton} Philippe Tillet, H. T. Kung, and David Cox. 2019. Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations. In \emph{MAPL}.
+\bibitem{blackwellld} Rocky Wang, Joyce Zhou, Keith Jiang, and Jason Zhao. 2026. Characterizing CUDA Locality Domains on Blackwell GPUs. arXiv:2611.07535.
+\bibitem{twill} Rupanshu Soi et al. 2026. Optimal Software Pipelining and Warp Specialization for Tensor Core GPUs. In \emph{OSDI}.
+\bibitem{ccws} Timothy G. Rogers, Mike O'Connor, and Tor M. Aamodt. 2012. Cache-Conscious Wavefront Scheduling. In \emph{MICRO}.
+\bibitem{tritonkernels} Triton Developers. 2025. \code{triton\_kernels}. \url{https://github.com/triton-lang/triton/tree/main/python/triton_kernels}
+\bibitem{tritontutorial} Triton Developers. 2025. Matrix Multiplication. Triton tutorials. \url{https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html}
+\bibitem{tritonblas} tritonBLAS: Triton-based Analytical Approach for GEMM Kernel Parameter Selection. 2025. arXiv:2512.04226.
+\end{thebibliography}
+
+\end{document}

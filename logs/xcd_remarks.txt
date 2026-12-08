@@ -1,0 +1,372 @@
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:41:11: remark: xcd-placement: load of 2 B is shared by programs that differ in digits {d1} (approximate)
+    %va = tt.load %pa : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:41:11: note: see current operation: %15 = tt.load %14 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:43:11: remark: xcd-placement: load of 2 B is shared by programs that differ in digits {d0,d2} (approximate)
+    %vb = tt.load %pb : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:43:11: note: see current operation: %17 = tt.load %16 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:22:3: remark: xcd-placement: remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arith.divsi]
+  tt.func public @gemm_grouped(%a: !tt.ptr<f16>, %b: !tt.ptr<f16>, %c: !tt.ptr<f16>, %M: i32, %N: i32) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:22:3: note: see current operation: 
+tt.func public @gemm_grouped(%arg0: !tt.ptr<f16>, %arg1: !tt.ptr<f16>, %arg2: !tt.ptr<f16>, %arg3: i32, %arg4: i32) attributes {amdgpu.xcd_placement = "remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arith.divsi]"} {
+  %0 = tt.get_program_id x : i32
+  %c1_i32 = arith.constant 1 : i32
+  %1 = tt.get_num_programs x : i32
+  %c6_i32 = arith.constant 6 : i32
+  %c5_i32 = arith.constant 5 : i32
+  %2 = arith.addi %1, %c5_i32 : i32
+  %3 = arith.divui %2, %c6_i32 : i32
+  %4 = arith.remui %1, %c6_i32 : i32
+  %c0_i32 = arith.constant 0 : i32
+  %5 = arith.cmpi eq, %4, %c0_i32 : i32
+  %6 = arith.select %5, %c6_i32, %4 : i32
+  %7 = arith.remui %0, %c6_i32 : i32
+  %8 = arith.divui %0, %c6_i32 : i32
+  %9 = arith.muli %7, %3 : i32
+  %10 = arith.addi %9, %8 : i32
+  %11 = arith.subi %3, %c1_i32 : i32
+  %12 = arith.subi %7, %6 : i32
+  %13 = arith.muli %12, %11 : i32
+  %14 = arith.muli %6, %3 : i32
+  %15 = arith.addi %14, %13 : i32
+  %16 = arith.addi %15, %8 : i32
+  %17 = arith.cmpi ult, %7, %6 : i32
+  %18 = arith.select %17, %10, %16 : i32
+  %c4_i32 = arith.constant 4 : i32
+  %c127_i32 = arith.constant 127 : i32
+  %c128_i32 = arith.constant 128 : i32
+  %19 = arith.addi %arg3, %c127_i32 : i32
+  %20 = arith.divsi %19, %c128_i32 : i32
+  %21 = arith.addi %arg4, %c127_i32 : i32
+  %22 = arith.divsi %21, %c128_i32 : i32
+  %23 = arith.muli %22, %c4_i32 : i32
+  %24 = arith.divsi %18, %23 : i32
+  %25 = arith.muli %24, %c4_i32 : i32
+  %26 = arith.subi %20, %25 : i32
+  %27 = arith.minsi %26, %c4_i32 : i32
+  %28 = arith.remsi %18, %23 : i32
+  %29 = arith.remsi %28, %27 : i32
+  %30 = arith.addi %25, %29 : i32
+  %31 = arith.divsi %28, %27 : i32
+  %32 = tt.addptr %arg0, %30 : !tt.ptr<f16>, i32
+  %33 = tt.load %32 : !tt.ptr<f16>
+  %34 = tt.addptr %arg1, %31 : !tt.ptr<f16>, i32
+  %35 = tt.load %34 : !tt.ptr<f16>
+  %36 = arith.addf %33, %35 : f16
+  %37 = arith.muli %30, %arg4 : i32
+  %38 = arith.addi %37, %31 : i32
+  %39 = tt.addptr %arg2, %38 : !tt.ptr<f16>, i32
+  tt.store %39, %36 : !tt.ptr<f16>
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:79:11: remark: xcd-placement: load of 2 B is shared by programs that differ in digits {d1}
+    %vk = tt.load %pk : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:79:11: note: see current operation: %11 = tt.load %10 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:86:11: remark: xcd-placement: load of 2 B is private to each program
+    %vq = tt.load %pq : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:86:11: note: see current operation: %18 = tt.load %17 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:66:3: remark: xcd-placement: remap: contiguous chunks, digits {d1} moved to the fastest positions, X=6; digits [d0:1, d1:arg3, d2:4*arg3, d3:arg3*arg4]
+  tt.func public @decode_vllm(%q: !tt.ptr<f16>, %k: !tt.ptr<f16>, %o: !tt.ptr<f16>, %B: i32, %HQ: i32, %skb: i32, %skh: i32) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:66:3: note: see current operation: 
+tt.func public @decode_vllm(%arg0: !tt.ptr<f16>, %arg1: !tt.ptr<f16>, %arg2: !tt.ptr<f16>, %arg3: i32, %arg4: i32, %arg5: i32, %arg6: i32) attributes {amdgpu.xcd_placement = "remap: contiguous chunks, digits {d1} moved to the fastest positions, X=6; digits [d0:1, d1:arg3, d2:4*arg3, d3:arg3*arg4]"} {
+  %0 = tt.get_program_id x : i32
+  %c1_i32 = arith.constant 1 : i32
+  %1 = tt.get_num_programs x : i32
+  %c6_i32 = arith.constant 6 : i32
+  %c5_i32 = arith.constant 5 : i32
+  %2 = arith.addi %1, %c5_i32 : i32
+  %3 = arith.divui %2, %c6_i32 : i32
+  %4 = arith.remui %1, %c6_i32 : i32
+  %c0_i32 = arith.constant 0 : i32
+  %5 = arith.cmpi eq, %4, %c0_i32 : i32
+  %6 = arith.select %5, %c6_i32, %4 : i32
+  %7 = arith.remui %0, %c6_i32 : i32
+  %8 = arith.divui %0, %c6_i32 : i32
+  %9 = arith.muli %7, %3 : i32
+  %10 = arith.addi %9, %8 : i32
+  %11 = arith.subi %3, %c1_i32 : i32
+  %12 = arith.subi %7, %6 : i32
+  %13 = arith.muli %12, %11 : i32
+  %14 = arith.muli %6, %3 : i32
+  %15 = arith.addi %14, %13 : i32
+  %16 = arith.addi %15, %8 : i32
+  %17 = arith.cmpi ult, %7, %6 : i32
+  %18 = arith.select %17, %10, %16 : i32
+  %c1_i32_0 = arith.constant 1 : i32
+  %19 = arith.maxui %c1_i32_0, %c1_i32 : i32
+  %c1_i32_1 = arith.constant 1 : i32
+  %20 = arith.muli %c1_i32_1, %arg3 : i32
+  %21 = arith.maxui %20, %c1_i32 : i32
+  %c4_i32 = arith.constant 4 : i32
+  %22 = arith.muli %c4_i32, %arg3 : i32
+  %23 = arith.maxui %22, %c1_i32 : i32
+  %c1_i32_2 = arith.constant 1 : i32
+  %24 = arith.muli %c1_i32_2, %arg3 : i32
+  %25 = arith.muli %24, %arg4 : i32
+  %26 = arith.maxui %25, %c1_i32 : i32
+  %27 = arith.divui %21, %19 : i32
+  %28 = arith.maxui %27, %c1_i32 : i32
+  %29 = arith.muli %c1_i32, %28 : i32
+  %30 = arith.divui %23, %21 : i32
+  %31 = arith.maxui %30, %c1_i32 : i32
+  %32 = arith.muli %29, %31 : i32
+  %33 = arith.divui %26, %23 : i32
+  %34 = arith.maxui %33, %c1_i32 : i32
+  %35 = arith.muli %32, %34 : i32
+  %36 = arith.cmpi eq, %35, %26 : i32
+  %37 = arith.divui %1, %35 : i32
+  %38 = arith.muli %37, %35 : i32
+  %39 = arith.cmpi ult, %18, %38 : i32
+  %40 = arith.divui %18, %35 : i32
+  %41 = arith.remui %18, %35 : i32
+  %42 = arith.muli %40, %35 : i32
+  %43 = arith.remui %41, %31 : i32
+  %44 = arith.divui %41, %31 : i32
+  %45 = arith.muli %43, %29 : i32
+  %46 = arith.addi %42, %45 : i32
+  %47 = arith.remui %44, %28 : i32
+  %48 = arith.divui %44, %28 : i32
+  %49 = arith.muli %47, %c1_i32 : i32
+  %50 = arith.addi %46, %49 : i32
+  %51 = arith.remui %48, %34 : i32
+  %52 = arith.divui %48, %34 : i32
+  %53 = arith.muli %51, %32 : i32
+  %54 = arith.addi %50, %53 : i32
+  %55 = arith.andi %36, %39 : i1
+  %56 = arith.select %55, %54, %18 : i32
+  %c4_i32_3 = arith.constant 4 : i32
+  %57 = arith.remsi %56, %arg3 : i32
+  %58 = arith.divsi %56, %arg3 : i32
+  %59 = arith.remsi %58, %arg4 : i32
+  %60 = arith.divsi %58, %arg4 : i32
+  %61 = arith.divsi %59, %c4_i32_3 : i32
+  %62 = arith.muli %57, %arg5 : i32
+  %63 = arith.muli %61, %arg6 : i32
+  %64 = arith.addi %62, %63 : i32
+  %65 = arith.addi %64, %60 : i32
+  %66 = tt.addptr %arg1, %65 : !tt.ptr<f16>, i32
+  %67 = tt.load %66 : !tt.ptr<f16>
+  %68 = arith.muli %57, %arg4 : i32
+  %69 = arith.addi %68, %59 : i32
+  %70 = arith.muli %60, %arg3 : i32
+  %71 = arith.muli %70, %arg4 : i32
+  %72 = arith.addi %69, %71 : i32
+  %73 = tt.addptr %arg0, %72 : !tt.ptr<f16>, i32
+  %74 = tt.load %73 : !tt.ptr<f16>
+  %75 = arith.mulf %67, %74 : f16
+  %76 = tt.addptr %arg2, %72 : !tt.ptr<f16>, i32
+  tt.store %76, %75 : !tt.ptr<f16>
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:115:11: remark: xcd-placement: load of 2 B is shared by programs that differ in digits {d0}
+    %vk = tt.load %pk : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:115:11: note: see current operation: %11 = tt.load %10 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:117:11: remark: xcd-placement: load of 2 B is private to each program
+    %vq = tt.load %pq : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:117:11: note: see current operation: %13 = tt.load %12 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:102:3: remark: xcd-placement: remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arg3]
+  tt.func public @decode_inner(%q: !tt.ptr<f16>, %k: !tt.ptr<f16>, %o: !tt.ptr<f16>, %HKV: i32, %skh: i32) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:102:3: note: see current operation: 
+tt.func public @decode_inner(%arg0: !tt.ptr<f16>, %arg1: !tt.ptr<f16>, %arg2: !tt.ptr<f16>, %arg3: i32, %arg4: i32) attributes {amdgpu.xcd_placement = "remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arg3]"} {
+  %0 = tt.get_program_id x : i32
+  %c1_i32 = arith.constant 1 : i32
+  %1 = tt.get_num_programs x : i32
+  %c6_i32 = arith.constant 6 : i32
+  %c5_i32 = arith.constant 5 : i32
+  %2 = arith.addi %1, %c5_i32 : i32
+  %3 = arith.divui %2, %c6_i32 : i32
+  %4 = arith.remui %1, %c6_i32 : i32
+  %c0_i32 = arith.constant 0 : i32
+  %5 = arith.cmpi eq, %4, %c0_i32 : i32
+  %6 = arith.select %5, %c6_i32, %4 : i32
+  %7 = arith.remui %0, %c6_i32 : i32
+  %8 = arith.divui %0, %c6_i32 : i32
+  %9 = arith.muli %7, %3 : i32
+  %10 = arith.addi %9, %8 : i32
+  %11 = arith.subi %3, %c1_i32 : i32
+  %12 = arith.subi %7, %6 : i32
+  %13 = arith.muli %12, %11 : i32
+  %14 = arith.muli %6, %3 : i32
+  %15 = arith.addi %14, %13 : i32
+  %16 = arith.addi %15, %8 : i32
+  %17 = arith.cmpi ult, %7, %6 : i32
+  %18 = arith.select %17, %10, %16 : i32
+  %c4_i32 = arith.constant 4 : i32
+  %19 = arith.remsi %18, %c4_i32 : i32
+  %20 = arith.divsi %18, %c4_i32 : i32
+  %21 = arith.remsi %20, %arg3 : i32
+  %22 = arith.divsi %20, %arg3 : i32
+  %23 = arith.muli %21, %c4_i32 : i32
+  %24 = arith.addi %23, %19 : i32
+  %25 = arith.divsi %24, %c4_i32 : i32
+  %26 = arith.muli %25, %arg4 : i32
+  %27 = arith.addi %26, %22 : i32
+  %28 = tt.addptr %arg1, %27 : !tt.ptr<f16>, i32
+  %29 = tt.load %28 : !tt.ptr<f16>
+  %30 = tt.addptr %arg0, %18 : !tt.ptr<f16>, i32
+  %31 = tt.load %30 : !tt.ptr<f16>
+  %32 = arith.mulf %29, %31 : f16
+  %33 = tt.addptr %arg2, %18 : !tt.ptr<f16>, i32
+  tt.store %33, %32 : !tt.ptr<f16>
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:142:11: remark: xcd-placement: load of 4096 B is private to each program
+    %xv = tt.load %xp : tensor<1024x!tt.ptr<f32>>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:142:11: note: see current operation: %7 = tt.load %6 : tensor<1024x!tt.ptr<f32>>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:145:11: remark: xcd-placement: load of 4096 B is private to each program
+    %yv = tt.load %yp : tensor<1024x!tt.ptr<f32>>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:145:11: note: see current operation: %10 = tt.load %9 : tensor<1024x!tt.ptr<f32>>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:133:3: remark: xcd-placement: keep: no shared load; digits [d0:1]
+  tt.func public @vector_add(%x: !tt.ptr<f32>, %y: !tt.ptr<f32>, %z: !tt.ptr<f32>) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:133:3: note: see current operation: 
+tt.func public @vector_add(%arg0: !tt.ptr<f32>, %arg1: !tt.ptr<f32>, %arg2: !tt.ptr<f32>) attributes {amdgpu.xcd_placement = "keep: no shared load; digits [d0:1]"} {
+  %0 = tt.get_program_id x : i32
+  %c1024_i32 = arith.constant 1024 : i32
+  %1 = arith.muli %0, %c1024_i32 : i32
+  %2 = tt.make_range {end = 1024 : i32, start = 0 : i32} : tensor<1024xi32>
+  %3 = tt.splat %1 : i32 -> tensor<1024xi32>
+  %4 = arith.addi %3, %2 : tensor<1024xi32>
+  %5 = tt.splat %arg0 : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
+  %6 = tt.addptr %5, %4 : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
+  %7 = tt.load %6 : tensor<1024x!tt.ptr<f32>>
+  %8 = tt.splat %arg1 : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
+  %9 = tt.addptr %8, %4 : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
+  %10 = tt.load %9 : tensor<1024x!tt.ptr<f32>>
+  %11 = arith.addf %7, %10 : tensor<1024xf32>
+  %12 = tt.splat %arg2 : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
+  %13 = tt.addptr %12, %4 : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
+  tt.store %13, %11 : tensor<1024x!tt.ptr<f32>>
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:161:3: remark: xcd-placement: skip: compare-and-swap (programs may wait on each other)
+  tt.func public @spin_lock(%lock: !tt.ptr<i32>, %a: !tt.ptr<f16>) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:161:3: note: see current operation: 
+tt.func public @spin_lock(%arg0: !tt.ptr<i32>, %arg1: !tt.ptr<f16>) attributes {amdgpu.xcd_placement = "skip: compare-and-swap (programs may wait on each other)"} {
+  %c0_i32 = arith.constant 0 : i32
+  %c1_i32 = arith.constant 1 : i32
+  %0 = tt.get_program_id x : i32
+  %1 = tt.atomic_cas acq_rel, gpu, %arg0, %c0_i32, %c1_i32 : (!tt.ptr<i32>, i32, i32) -> i32
+  %2 = tt.addptr %arg1, %0 : !tt.ptr<f16>, i32
+  %3 = tt.load %2 : !tt.ptr<f16>
+  tt.store %2, %3 : !tt.ptr<f16>
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:180:3: remark: xcd-placement: skip: persistent kernel (num_programs in loop bounds)
+  tt.func public @persistent(%a: !tt.ptr<f16>, %T: i32) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:180:3: note: see current operation: 
+tt.func public @persistent(%arg0: !tt.ptr<f16>, %arg1: i32) attributes {amdgpu.xcd_placement = "skip: persistent kernel (num_programs in loop bounds)"} {
+  %0 = tt.get_program_id x : i32
+  %1 = tt.get_num_programs x : i32
+  scf.for %arg2 = %0 to %arg1 step %1  : i32 {
+    %2 = tt.addptr %arg0, %arg2 : !tt.ptr<f16>, i32
+    %3 = tt.load %2 : !tt.ptr<f16>
+    tt.store %2, %3 : !tt.ptr<f16>
+  }
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:204:10: remark: xcd-placement: load of 2 B is private to each program
+    %v = tt.load %p : !tt.ptr<f16>
+         ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:204:10: note: see current operation: %8 = tt.load %7 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:199:3: remark: xcd-placement: keep: no shared load; digits [d0:1, d1:num_programs_x]
+  tt.func public @grid_2d(%a: !tt.ptr<f16>) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:199:3: note: see current operation: 
+tt.func public @grid_2d(%arg0: !tt.ptr<f16>) attributes {amdgpu.xcd_placement = "keep: no shared load; digits [d0:1, d1:num_programs_x]"} {
+  %0 = tt.get_program_id x : i32
+  %1 = tt.get_program_id y : i32
+  %2 = tt.get_program_id z : i32
+  %3 = tt.get_num_programs x : i32
+  %4 = tt.get_num_programs y : i32
+  %5 = tt.get_num_programs z : i32
+  %6 = arith.addi %0, %1 : i32
+  %7 = tt.addptr %arg0, %6 : !tt.ptr<f16>, i32
+  %8 = tt.load %7 : !tt.ptr<f16>
+  tt.store %7, %8 : !tt.ptr<f16>
+  tt.return
+}
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:241:11: remark: xcd-placement: load of 2 B is private to each program
+    %vq = tt.load %pq : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:241:11: note: see current operation: %10 = tt.load %9 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:244:11: remark: xcd-placement: load of 2 B is shared by programs that differ in digits {d0}
+    %vk = tt.load %pk : !tt.ptr<f16>
+          ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:244:11: note: see current operation: %13 = tt.load %12 : !tt.ptr<f16>
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:233:3: remark: xcd-placement: remap: contiguous chunks, only if num_programs_x <= 50, grid linearized, X=6; digits [d0:1, d1:num_programs_x]
+  tt.func public @attention_2d(%q: !tt.ptr<f16>, %k: !tt.ptr<f16>, %o: !tt.ptr<f16>, %sq: i32, %sk: i32) {
+  ^
+/home/myshin/compiler/triton/test/TritonGPU/amd/amd-xcd-placement.mlir:233:3: note: see current operation: 
+tt.func public @attention_2d(%arg0: !tt.ptr<f16>, %arg1: !tt.ptr<f16>, %arg2: !tt.ptr<f16>, %arg3: i32, %arg4: i32) attributes {amdgpu.xcd_placement = "remap: contiguous chunks, only if num_programs_x <= 50, grid linearized, X=6; digits [d0:1, d1:num_programs_x]"} {
+  %0 = tt.get_program_id x : i32
+  %1 = tt.get_program_id y : i32
+  %2 = tt.get_program_id z : i32
+  %3 = tt.get_num_programs x : i32
+  %4 = tt.get_num_programs y : i32
+  %5 = tt.get_num_programs z : i32
+  %c1_i32 = arith.constant 1 : i32
+  %6 = arith.maxui %3, %c1_i32 : i32
+  %7 = arith.maxui %4, %c1_i32 : i32
+  %8 = arith.muli %6, %7 : i32
+  %9 = arith.muli %2, %8 : i32
+  %10 = arith.muli %1, %6 : i32
+  %11 = arith.addi %0, %10 : i32
+  %12 = arith.addi %11, %9 : i32
+  %13 = arith.muli %8, %5 : i32
+  %c6_i32 = arith.constant 6 : i32
+  %c5_i32 = arith.constant 5 : i32
+  %14 = arith.addi %13, %c5_i32 : i32
+  %15 = arith.divui %14, %c6_i32 : i32
+  %16 = arith.remui %13, %c6_i32 : i32
+  %c0_i32 = arith.constant 0 : i32
+  %17 = arith.cmpi eq, %16, %c0_i32 : i32
+  %18 = arith.select %17, %c6_i32, %16 : i32
+  %19 = arith.remui %12, %c6_i32 : i32
+  %20 = arith.divui %12, %c6_i32 : i32
+  %21 = arith.muli %19, %15 : i32
+  %22 = arith.addi %21, %20 : i32
+  %23 = arith.subi %15, %c1_i32 : i32
+  %24 = arith.subi %19, %18 : i32
+  %25 = arith.muli %24, %23 : i32
+  %26 = arith.muli %18, %15 : i32
+  %27 = arith.addi %26, %25 : i32
+  %28 = arith.addi %27, %20 : i32
+  %29 = arith.cmpi ult, %19, %18 : i32
+  %30 = arith.select %29, %22, %28 : i32
+  %c1_i32_0 = arith.constant 1 : i32
+  %31 = arith.muli %c1_i32_0, %3 : i32
+  %c50_i32 = arith.constant 50 : i32
+  %32 = arith.cmpi ule, %31, %c50_i32 : i32
+  %33 = arith.select %32, %30, %12 : i32
+  %34 = arith.remui %33, %6 : i32
+  %35 = arith.divui %33, %6 : i32
+  %36 = arith.remui %35, %7 : i32
+  %37 = arith.muli %6, %7 : i32
+  %38 = arith.divui %33, %37 : i32
+  %c128_i32 = arith.constant 128 : i32
+  %39 = arith.muli %34, %c128_i32 : i32
+  %40 = arith.muli %36, %arg3 : i32
+  %41 = arith.addi %39, %40 : i32
+  %42 = tt.addptr %arg0, %41 : !tt.ptr<f16>, i32
+  %43 = tt.load %42 : !tt.ptr<f16>
+  %44 = arith.muli %36, %arg4 : i32
+  %45 = tt.addptr %arg1, %44 : !tt.ptr<f16>, i32
+  %46 = tt.load %45 : !tt.ptr<f16>
+  %47 = arith.mulf %43, %46 : f16
+  %48 = tt.addptr %arg2, %41 : !tt.ptr<f16>, i32
+  tt.store %48, %47 : !tt.ptr<f16>
+  tt.return
+}

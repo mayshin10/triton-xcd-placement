@@ -1,0 +1,7 @@
+workload	G	off	force	auto	reorder	decision(auto)
+mha_b4_s4k	1	5.141(1.00x)	4.966(1.04x)	4.968(1.03x)	4.965(1.04x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]
+gqa4_b4_s4k	4	5.037(1.00x)	4.930(1.02x)	4.892(1.03x)	4.906(1.03x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]
+gqa8_b2_s8k	8	19.287(1.00x)	19.556(0.99x)	19.457(0.99x)	19.515(0.99x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]
+mha_b16_s1k	1	0.772(1.00x)	0.776(0.99x)	0.768(1.00x)	0.771(1.00x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]
+gqa4_b1_s16k	4	19.147(1.00x)	19.475(0.98x)	19.409(0.99x)	19.375(0.99x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]
+incorrect or failed configs: 0

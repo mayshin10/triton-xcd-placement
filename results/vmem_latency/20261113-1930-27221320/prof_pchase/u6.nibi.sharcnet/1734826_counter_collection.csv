@@ -1,0 +1,26 @@
+"Correlation_Id","Dispatch_Id","Agent_Id","Queue_Id","Process_Id","Thread_Id","Grid_Size","Kernel_Id","Kernel_Name","Workgroup_Size","LDS_Block_Size","Scratch_Size","VGPR_Count","Accum_VGPR_Count","SGPR_Count","Counter_Name","Counter_Value","Start_Timestamp","End_Timestamp"
+3,3,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",92.297020,1845377249306590,1845377250759631
+7,7,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",93.586786,1845377264594910,1845377266094622
+10,10,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",91.897692,1845377301820854,1845377303353015
+13,13,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",92.269030,1845377303585968,1845377305062364
+16,16,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",190.871186,1845377305184749,1845377307616073
+19,19,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",184.250951,1845377307731562,1845377310113369
+22,22,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",200.259203,1845377310309745,1845377312941410
+25,25,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",209.066576,1845377313120842,1845377315973041
+28,28,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",212.157191,1845377316620902,1845377319762179
+31,31,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",241.540753,1845377320774512,1845377324844035
+34,34,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",266.699170,1845377325690757,1845377331344078
+37,37,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",302.373637,1845377332396271,1845377340076341
+40,40,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",304.475384,1845377341195476,1845377350365442
+43,43,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",403.514677,1845377352757864,1845377368032595
+46,46,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",408.499193,1845377371840597,1845377390980825
+49,49,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",424.489467,1845377397975958,1845377417763927
+52,52,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",421.529917,1845377430819389,1845377450526235
+55,55,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",421.940027,1845377474339215,1845377494068696
+58,58,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",480.287334,1845377542531512,1845377564540127
+61,61,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",473.955645,1845377643442022,1845377665191327
+64,64,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",505.687484,1845377765790688,1845377788790767
+67,67,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",634.209217,1845377941709495,1845377969932531
+70,70,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",652.876920,1845378185313932,1845378214420348
+73,73,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",736.789380,1845378667147560,1845378699666917
+76,76,"Agent 4",1,1734826,1734826,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"VmemLatency",787.051322,1845379681050633,1845379715766719

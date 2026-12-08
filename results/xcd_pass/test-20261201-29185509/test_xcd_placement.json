@@ -1,0 +1,413 @@
+{
+ "bijection": [
+  {
+   "kernel": "digits",
+   "mode": "off",
+   "B": 16,
+   "HQ": 32,
+   "S": 8,
+   "G": 4,
+   "N": 4096,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "auto",
+   "B": 16,
+   "HQ": 32,
+   "S": 8,
+   "G": 4,
+   "N": 4096,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "off",
+   "B": 3,
+   "HQ": 8,
+   "S": 5,
+   "G": 4,
+   "N": 120,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "auto",
+   "B": 3,
+   "HQ": 8,
+   "S": 5,
+   "G": 4,
+   "N": 120,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "off",
+   "B": 7,
+   "HQ": 12,
+   "S": 3,
+   "G": 4,
+   "N": 252,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "auto",
+   "B": 7,
+   "HQ": 12,
+   "S": 3,
+   "G": 4,
+   "N": 252,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "off",
+   "B": 5,
+   "HQ": 6,
+   "S": 2,
+   "G": 4,
+   "N": 60,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "auto",
+   "B": 5,
+   "HQ": 6,
+   "S": 2,
+   "G": 4,
+   "N": 60,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "off",
+   "B": 1,
+   "HQ": 4,
+   "S": 1,
+   "G": 4,
+   "N": 4,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "auto",
+   "B": 1,
+   "HQ": 4,
+   "S": 1,
+   "G": 4,
+   "N": 4,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "off",
+   "B": 16,
+   "HQ": 64,
+   "S": 2,
+   "G": 8,
+   "N": 2048,
+   "ok": true
+  },
+  {
+   "kernel": "digits",
+   "mode": "auto",
+   "B": 16,
+   "HQ": 64,
+   "S": 2,
+   "G": 8,
+   "N": 2048,
+   "ok": true
+  },
+  {
+   "kernel": "shared(force)",
+   "N": "1..2000",
+   "ok": true,
+   "bad": []
+  }
+ ],
+ "correct": [
+  {
+   "kernel": "gemm",
+   "shape": [
+    4096,
+    4096,
+    1024
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 12,
+    "global_load": 0,
+    "buffer_store": 8,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    4096,
+    4096,
+    1024
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 12,
+    "global_load": 0,
+    "buffer_store": 8,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    1000,
+    1100,
+    512
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 36,
+    "global_load": 0,
+    "buffer_store": 32,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    1000,
+    1100,
+    512
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 36,
+    "global_load": 0,
+    "buffer_store": 32,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    32768,
+    256,
+    1024
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 12,
+    "global_load": 0,
+    "buffer_store": 8,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    32768,
+    256,
+    1024
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 12,
+    "global_load": 0,
+    "buffer_store": 8,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    256,
+    28672,
+    1024
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 12,
+    "global_load": 0,
+    "buffer_store": 8,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "gemm",
+   "shape": [
+    256,
+    28672,
+    1024
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 12,
+    "global_load": 0,
+    "buffer_store": 8,
+    "global_store": 0
+   }
+  },
+  {
+   "kernel": "decode_vllm",
+   "shape": [
+    16,
+    32,
+    8,
+    4096
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_vllm",
+   "shape": [
+    16,
+    32,
+    8,
+    4096
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_inner",
+   "shape": [
+    16,
+    32,
+    8,
+    4096
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_inner",
+   "shape": [
+    16,
+    32,
+    8,
+    4096
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_vllm",
+   "shape": [
+    3,
+    28,
+    4,
+    1000
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_vllm",
+   "shape": [
+    3,
+    28,
+    4,
+    1000
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_inner",
+   "shape": [
+    3,
+    28,
+    4,
+    1000
+   ],
+   "mode": "off",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  },
+  {
+   "kernel": "decode_inner",
+   "shape": [
+    3,
+    28,
+    4,
+    1000
+   ],
+   "mode": "auto",
+   "ok": true,
+   "mem_ops": {
+    "buffer_load": 9,
+    "global_load": 0,
+    "buffer_store": 1,
+    "global_store": 1
+   }
+  }
+ ],
+ "decisions": {
+  "digits_kernel": "remap: contiguous chunks, digits {d1} moved to the fastest positions, X=6; digits [d0:1, d1:B, d2:8*B, d3:B*HQ]",
+  "shared_kernel(force)": "remap: forced, contiguous chunks, X=6",
+  "gemm g4 off": "(none)",
+  "gemm g4 auto": "remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arith.divsi]",
+  "decode vllm G=4 off": "(none)",
+  "decode vllm G=4 auto": "remap: contiguous chunks, digits {d1} moved to the fastest positions, X=6; digits [d0:1, d1:B, d2:4*B, d3:B*HQ]",
+  "decode inner G=4 off": "(none)",
+  "decode inner G=4 auto": "remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*HKV, d3:4*HKV*NSPLIT]",
+  "decode packed G=4 auto": "keep: no shared load in the innermost loops; digits [d0:1, d1:B, d2:B*HKV]",
+  "decode vllm G=7 off": "(none)",
+  "decode vllm G=7 auto": "remap: contiguous chunks, digits {d1} moved to the fastest positions, X=6; digits [d0:1, d1:B, d2:7*B, d3:B*HQ]",
+  "decode inner G=7 off": "(none)",
+  "decode inner G=7 auto": "remap: contiguous chunks, X=6; digits [d0:1, d1:7, d2:7*HKV, d3:7*HKV*NSPLIT]",
+  "decode packed G=7 auto": "keep: no shared load in the innermost loops; digits [d0:1, d1:B, d2:B*HKV]"
+ },
+ "all_ok": true
+}

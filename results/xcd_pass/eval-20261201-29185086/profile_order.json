@@ -1,0 +1,446 @@
+[
+ {
+  "kind": "gemm",
+  "workload": "gqa_kv_proj",
+  "variant": "stock",
+  "ms": "0.8265325129032135"
+ },
+ {
+  "kind": "gemm",
+  "workload": "gqa_kv_proj",
+  "variant": "pass",
+  "ms": "0.7976489961147308"
+ },
+ {
+  "kind": "gemm",
+  "workload": "gqa_kv_proj",
+  "variant": "hand",
+  "ms": "0.796766996383667"
+ },
+ {
+  "kind": "gemm",
+  "workload": "gqa_kv_proj",
+  "variant": "hand8",
+  "ms": "0.8339440226554871"
+ },
+ {
+  "kind": "gemm",
+  "workload": "small_n",
+  "variant": "stock",
+  "ms": "0.2839899957180023"
+ },
+ {
+  "kind": "gemm",
+  "workload": "small_n",
+  "variant": "pass",
+  "ms": "0.27295351028442383"
+ },
+ {
+  "kind": "gemm",
+  "workload": "small_n",
+  "variant": "hand",
+  "ms": "0.2716120034456253"
+ },
+ {
+  "kind": "gemm",
+  "workload": "small_n",
+  "variant": "hand8",
+  "ms": "0.2842310070991516"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square4k",
+  "variant": "stock",
+  "ms": "0.4330559968948364"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square4k",
+  "variant": "pass",
+  "ms": "0.428849995136261"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square4k",
+  "variant": "hand",
+  "ms": "0.42772799730300903"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square4k",
+  "variant": "hand8",
+  "ms": "0.4404680132865906"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square8k",
+  "variant": "stock",
+  "ms": "2.856049060821533"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square8k",
+  "variant": "pass",
+  "ms": "2.852402925491333"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square8k",
+  "variant": "hand",
+  "ms": "2.861417055130005"
+ },
+ {
+  "kind": "gemm",
+  "workload": "square8k",
+  "variant": "hand8",
+  "ms": "2.872714042663574"
+ },
+ {
+  "kind": "gemm",
+  "workload": "decode_ffn",
+  "variant": "stock",
+  "ms": "0.4250440001487732"
+ },
+ {
+  "kind": "gemm",
+  "workload": "decode_ffn",
+  "variant": "pass",
+  "ms": "0.37685099244117737"
+ },
+ {
+  "kind": "gemm",
+  "workload": "decode_ffn",
+  "variant": "hand",
+  "ms": "0.37488800287246704"
+ },
+ {
+  "kind": "gemm",
+  "workload": "decode_ffn",
+  "variant": "hand8",
+  "ms": "0.42668700218200684"
+ },
+ {
+  "kind": "gemm",
+  "workload": "tall_m",
+  "variant": "stock",
+  "ms": "1.4541435241699219"
+ },
+ {
+  "kind": "gemm",
+  "workload": "tall_m",
+  "variant": "pass",
+  "ms": "1.4376195073127747"
+ },
+ {
+  "kind": "gemm",
+  "workload": "tall_m",
+  "variant": "hand",
+  "ms": "1.436416506767273"
+ },
+ {
+  "kind": "gemm",
+  "workload": "tall_m",
+  "variant": "hand8",
+  "ms": "1.4698270559310913"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_mn",
+  "variant": "stock",
+  "ms": "5.367215156555176"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_mn",
+  "variant": "pass",
+  "ms": "5.317978858947754"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_mn",
+  "variant": "hand",
+  "ms": "5.326793193817139"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_mn",
+  "variant": "hand8",
+  "ms": "5.464200973510742"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_n",
+  "variant": "stock",
+  "ms": "4.771491527557373"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_n",
+  "variant": "pass",
+  "ms": "4.734716176986694"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_n",
+  "variant": "hand",
+  "ms": "4.7283854484558105"
+ },
+ {
+  "kind": "gemm",
+  "workload": "wide_n",
+  "variant": "hand8",
+  "ms": "4.885124206542969"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "head/vllm/off",
+  "ms": "0.24695400148630142"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "head/vllm/force",
+  "ms": "0.181194007396698"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "head/vllm/auto",
+  "ms": "0.17392349988222122"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "head/inner/off",
+  "ms": "0.27485600113868713"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "head/inner/auto",
+  "ms": "0.1728219985961914"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "head/xcd/off",
+  "ms": "0.17113950103521347"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b16_s4k",
+  "variant": "packed/-/off",
+  "ms": "0.21664799749851227"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "head/vllm/off",
+  "ms": "0.2479960024356842"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "head/vllm/force",
+  "ms": "0.1728619933128357"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "head/vllm/auto",
+  "ms": "0.17552600055933"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "head/inner/off",
+  "ms": "0.2781819999217987"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "head/inner/auto",
+  "ms": "0.17282100021839142"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "head/xcd/off",
+  "ms": "0.17137999832630157"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b4_s16k",
+  "variant": "packed/-/off",
+  "ms": "0.22117500007152557"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "head/vllm/off",
+  "ms": "0.535971999168396"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "head/vllm/force",
+  "ms": "0.49372799694538116"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "head/vllm/auto",
+  "ms": "0.3674969971179962"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "head/inner/off",
+  "ms": "0.5779560208320618"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "head/inner/auto",
+  "ms": "0.3577619940042496"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "head/xcd/off",
+  "ms": "0.35417699813842773"
+ },
+ {
+  "kind": "decode",
+  "workload": "g4_b64_s2k",
+  "variant": "packed/-/off",
+  "ms": "0.41070200502872467"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "head/vllm/off",
+  "ms": "0.27149099111557007"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "head/vllm/force",
+  "ms": "0.252903014421463"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "head/vllm/auto",
+  "ms": "0.24659349769353867"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "head/inner/off",
+  "ms": "0.3989050090312958"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "head/inner/auto",
+  "ms": "0.24136549979448318"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "head/xcd/off",
+  "ms": "0.24272799491882324"
+ },
+ {
+  "kind": "decode",
+  "workload": "g6_b16_s4k",
+  "variant": "packed/-/off",
+  "ms": "0.22141599655151367"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "head/vllm/off",
+  "ms": "0.311491996049881"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "head/vllm/force",
+  "ms": "0.33432699739933014"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "head/vllm/auto",
+  "ms": "0.28346899151802063"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "head/inner/off",
+  "ms": "0.4206169992685318"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "head/inner/auto",
+  "ms": "0.277660995721817"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "head/xcd/off",
+  "ms": "0.2792229950428009"
+ },
+ {
+  "kind": "decode",
+  "workload": "g7_b32_s4k",
+  "variant": "packed/-/off",
+  "ms": "0.22317799925804138"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "head/vllm/off",
+  "ms": "0.33017998933792114"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "head/vllm/force",
+  "ms": "0.32485249638557434"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "head/vllm/auto",
+  "ms": "0.31804201006889343"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "head/inner/off",
+  "ms": "0.45220500230789185"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "head/inner/auto",
+  "ms": "0.313275009393692"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "head/xcd/off",
+  "ms": "0.30890800058841705"
+ },
+ {
+  "kind": "decode",
+  "workload": "g8_b16_s4k",
+  "variant": "packed/-/off",
+  "ms": "0.2251410037279129"
+ }
+]

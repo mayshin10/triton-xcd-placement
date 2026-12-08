@@ -1,0 +1,9 @@
+shape	operand	pairs	lag_median	frac_lag_lt_0.1
+small_n	A	0	nan	nan
+small_n	B	20630	0.00	0.83
+gqa_kv_proj	A	3584	0.00	0.94
+gqa_kv_proj	B	26726	0.45	0.37
+square_tile128	A	83328	0.11	0.48
+square_tile128	B	3890	0.55	0.05
+square_tile256	A	8756	0.00	0.90
+square_tile256	B	520	0.00	0.77

@@ -1,0 +1,57 @@
+== unloaded: pointer chase (one chase dispatch per footprint, in pchase.hip order) ==
+8KB	L1->L2 nan cyc
+16KB	L1->L2 nan cyc
+24KB	L1->L2 nan cyc
+32KB	L1->L2 nan cyc
+48KB	L1->L2 nan cyc
+64KB	L1->L2 nan cyc
+128KB	L1->L2 nan cyc
+256KB	L1->L2 nan cyc
+512KB	L1->L2 nan cyc
+1024KB	L1->L2 nan cyc
+2048KB	L1->L2 nan cyc
+3072KB	L1->L2 nan cyc
+4096KB	L1->L2 nan cyc
+6144KB	L1->L2 nan cyc
+8192KB	L1->L2 nan cyc
+16384KB	L1->L2 nan cyc
+32768KB	L1->L2 nan cyc
+65536KB	L1->L2 nan cyc
+131072KB	L1->L2 nan cyc
+196608KB	L1->L2 nan cyc
+262144KB	L1->L2 nan cyc
+393216KB	L1->L2 nan cyc
+524288KB	L1->L2 nan cyc
+1048576KB	L1->L2 nan cyc
+2097152KB	L1->L2 nan cyc
+8KB	L2->EA 837 cyc (EA reads 4)
+16KB	L2->EA 297 cyc (EA reads 3)
+24KB	L2->EA 274 cyc (EA reads 4)
+32KB	L2->EA 290 cyc (EA reads 3)
+48KB	L2->EA 500 cyc (EA reads 131)
+64KB	L2->EA 468 cyc (EA reads 259)
+128KB	L2->EA 468 cyc (EA reads 771)
+256KB	L2->EA 469 cyc (EA reads 1539)
+512KB	L2->EA 468 cyc (EA reads 3331)
+1024KB	L2->EA 468 cyc (EA reads 6659)
+2048KB	L2->EA 468 cyc (EA reads 13571)
+3072KB	L2->EA 468 cyc (EA reads 20484)
+4096KB	L2->EA 468 cyc (EA reads 27140)
+6144KB	L2->EA 468 cyc (EA reads 64190)
+8192KB	L2->EA 468 cyc (EA reads 81073)
+16384KB	L2->EA 468 cyc (EA reads 83107)
+32768KB	L2->EA 468 cyc (EA reads 83360)
+65536KB	L2->EA 468 cyc (EA reads 84451)
+131072KB	L2->EA 470 cyc (EA reads 84987)
+196608KB	L2->EA 475 cyc (EA reads 85156)
+262144KB	L2->EA 551 cyc (EA reads 85253)
+393216KB	L2->EA 686 cyc (EA reads 85352)
+524288KB	L2->EA 781 cyc (EA reads 85384)
+1048576KB	L2->EA 935 cyc (EA reads 85483)
+2097152KB	L2->EA 1003 cyc (EA reads 85505)
+== loaded: stock GEMM, stages=2 (median over profiled runs, warm-up dropped) ==
+shape	L1->L2_cyc	L2->EA_cyc	K_iter_us	K_iter_cyc
+small_n	nan	983	1.71	3589
+gqa_kv_proj	nan	497	2.02	4243
+square_tile128	nan	822	3.00	6310
+square_tile256	nan	1030	5.18	10871

@@ -1,0 +1,149 @@
+{
+ "device": {
+  "name": "AMD Radeon Graphics",
+  "gcn_arch": "gfx942:sramecc+:xnack-",
+  "torch_cu_count": 228,
+  "total_memory_bytes": 101117935616,
+  "l2_cache_bytes": 4194304,
+  "hip_visible_devices": null,
+  "kfd_node": "/sys/class/kfd/kfd/topology/nodes/5",
+  "num_xcd": 6,
+  "cu_count": 228,
+  "lds_bytes_per_cu": 65536,
+  "max_engine_clk_mhz": 2100,
+  "kfd_location_id": 256,
+  "cu_per_xcd": 38
+ },
+ "stages": 2,
+ "group_size_m": 4,
+ "shapes": [
+  {
+   "shape": "small_n",
+   "grid": "256x2",
+   "correct": true,
+   "workgroups": 512,
+   "xcds_seen": 6,
+   "rr_match": 1.0,
+   "wg_per_xcd": [
+    85,
+    85,
+    85,
+    85,
+    86,
+    86
+   ],
+   "cus_per_xcd_seen": [
+    38,
+    38,
+    38,
+    38,
+    38,
+    38
+   ],
+   "wg_time_us_median": 109.38,
+   "kernel_span_us": 208.72,
+   "reuse_A_rr": 1.0,
+   "reuse_A_hw": 1.0,
+   "reuse_B_rr": 42.666666666666664,
+   "reuse_B_hw": 42.666666666666664,
+   "concurrent_A_hw": 0.0,
+   "concurrent_B_hw": 40.29296875
+  },
+  {
+   "shape": "gqa_kv_proj",
+   "grid": "256x8",
+   "correct": true,
+   "workgroups": 2048,
+   "xcds_seen": 6,
+   "rr_match": 1.0,
+   "wg_per_xcd": [
+    341,
+    341,
+    341,
+    341,
+    342,
+    342
+   ],
+   "cus_per_xcd_seen": [
+    38,
+    38,
+    38,
+    38,
+    38,
+    38
+   ],
+   "wg_time_us_median": 129.32,
+   "kernel_span_us": 628.86,
+   "reuse_A_rr": 2.6666666666666665,
+   "reuse_A_hw": 2.6666666666666665,
+   "reuse_B_rr": 42.666666666666664,
+   "reuse_B_hw": 42.666666666666664,
+   "concurrent_A_hw": 1.75,
+   "concurrent_B_hw": 13.0498046875
+  },
+  {
+   "shape": "square_tile128",
+   "grid": "64x64",
+   "correct": true,
+   "workgroups": 4096,
+   "xcds_seen": 6,
+   "rr_match": 1.0,
+   "wg_per_xcd": [
+    683,
+    683,
+    682,
+    682,
+    683,
+    683
+   ],
+   "cus_per_xcd_seen": [
+    38,
+    38,
+    38,
+    38,
+    38,
+    38
+   ],
+   "wg_time_us_median": 384.58,
+   "kernel_span_us": 3917.76,
+   "reuse_A_rr": 21.333333333333332,
+   "reuse_A_hw": 21.333333333333332,
+   "reuse_B_rr": 10.666666666666666,
+   "reuse_B_hw": 10.666666666666666,
+   "concurrent_A_hw": 20.34375,
+   "concurrent_B_hw": 0.94970703125
+  },
+  {
+   "shape": "square_tile256",
+   "grid": "32x32",
+   "correct": true,
+   "workgroups": 1024,
+   "xcds_seen": 6,
+   "rr_match": 1.0,
+   "wg_per_xcd": [
+    171,
+    171,
+    170,
+    170,
+    171,
+    171
+   ],
+   "cus_per_xcd_seen": [
+    38,
+    38,
+    38,
+    38,
+    38,
+    38
+   ],
+   "wg_time_us_median": 662.62,
+   "kernel_span_us": 3735.2,
+   "reuse_A_rr": 10.666666666666666,
+   "reuse_A_hw": 10.666666666666666,
+   "reuse_B_rr": 5.333333333333333,
+   "reuse_B_hw": 5.333333333333333,
+   "concurrent_A_hw": 8.55078125,
+   "concurrent_B_hw": 0.5078125
+  }
+ ]
+}

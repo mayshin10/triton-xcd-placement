@@ -1,0 +1,5 @@
+small_n: best num_stages=2 0.2825 ms (243.3 TFLOP/s), torch 0.2038 ms, triton/torch speed = 0.722
+gqa_kv_proj: best num_stages=2 0.8111 ms (338.9 TFLOP/s), torch 0.6152 ms, triton/torch speed = 0.758
+square_tile128: best num_stages=2 3.2678 ms (336.5 TFLOP/s), torch 2.6432 ms, triton/torch speed = 0.809
+square_tile256: best num_stages=2 2.9074 ms (378.2 TFLOP/s), torch 2.6459 ms, triton/torch speed = 0.910
+geomean triton/torch speed = 0.797

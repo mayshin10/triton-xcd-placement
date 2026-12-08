@@ -1,0 +1,61 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in,top=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+
+\titlespacing*{\section}{0pt}{1.0ex plus .3ex}{0.4ex}
+\titleformat*{\section}{\large\bfseries}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.15ex}
+\linespread{1.04}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\LARGE Reuse-Aware Workgroup Placement for Chiplet GPUs}\\[2ex]
+{\large EECE 578A (2026W) Midterm Check-in}\\[2ex]
+Minyoung Shin (82500075) \quad November 13, 2026
+\end{center}
+\vspace{1.2em}
+
+\section{Progress So Far}
+
+I measured the workloads of the proposed analysis with stock Triton GEMMs on one MI300A. Workgroups are dispatched to XCDs exactly in the order $\mathit{pid} \bmod 6$ (checked by reading the XCD id register in every workgroup), so the compiler can tell which workgroups share an L2 from \code{program\_id} alone. L2 hit rates measured per operand with hardware counters agree with the analysis for $A$ but not always for $B$ (Table~\ref{tab:l2}). Workgroups sharing a $B$ tile start about half a lifetime apart and read different K slices, so the square shape is skewed toward $A$, not balanced as the proposal assumed. Pointer chasing gives 118\,ns for an L2 hit, 230\,ns for the Infinity Cache and 290--400\,ns for HBM, the same on every XCD within 2\%. Under the full GEMM load, the average load takes 0.4--0.9\,$\mu$s, only 12--55\% of one K iteration.
+
+\begin{table}[h]\centering\small
+\caption{L2 hit rate per operand, measured vs.\ predicted from workgroups on the same XCD that run at the same time.}\label{tab:l2}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Shape & $A$ measured & $A$ predicted & $B$ measured & $B$ predicted \\
+\midrule
+Small-$N$ & 0.00 & 0.00 & 0.93 & 0.98 \\
+GQA K/V projection & 0.55 & 0.63 & 0.76 & 0.93 \\
+Square, small tile & 0.89 & 0.95 & 0.00 & 0.47 \\
+Square, large tile & 0.82 & 0.88 & 0.16 & 0.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-0.6em}
+A sweep of pipeline depth over five tile sizes agrees: deeper buffering helps only slow configurations and costs 8--15\% on the fastest tile of every shape. I then used the analysis for placement instead: renumbering tiles so that each XCD computes a contiguous block of C raises the L2 hit rate of the square shape from 0.46 to 0.80. Over eight GEMMs, this placement is 1.00--1.09$\times$ faster than the best tuned stock kernel (geometric mean 1.04$\times$). A streaming cache hint on the operand with little reuse never helped.
+
+
+\vspace{1.6em}
+\section{Changes to Goals and Plan}
+
+Per-operand buffer counts can only hide latency, and these GEMMs leave little to hide, so the \textbf{75\% goal} ends in a negative result that the measurements above explain. Placement is the better use of the analysis. It gains little in GEMMs, which are compute bound and whose L2 misses mostly hit the 256\,MB Infinity Cache, but in GQA decode attention, where all query heads of a group read the same K and V, putting a group's heads on one XCD cuts reads beyond L2 by 3.1--3.4$\times$ and runs 1.08--1.49$\times$ faster than the usual head order. This placement has already been written by hand for attention (Swizzled Head-first Mapping, arXiv 2511.02132) and for MI300X GEMMs, so the project now aims to choose it automatically, and the title changes to match. The new \textbf{100\% goal} is a pass that decides from the analysis alone whether and how to remap, matches hand-written placement on attention, and is never more than 2\% slower than the best tuned GEMM. The \textbf{125\% goal} adds work distribution for shapes whose tile count fits the 228 CUs poorly, such as Stream-K.
+
+
+\vspace{1.6em}
+\section{Plan Until the Demo}
+
+What remains is the pass and its evaluation. The pass will run on Triton's GPU IR in the AMD backend. It finds loads whose addresses depend on \code{program\_id}, groups the programs that read the same data, and permutes \code{program\_id} so that each group runs on one XCD at about the same time, reading the XCD count from the device. It leaves alone kernels whose programs wait on each other, where a permutation could deadlock, and kernels with no predicted sharing. Lit tests check the rewritten IR, and every output is compared with PyTorch. The evaluation runs stock, hand-remapped and pass-generated versions of the eight GEMMs, GQA decode and flash attention prefill, and reports time, L2 hit rate and traffic beyond L2. The main risk is deciding when to remap, since remapping costs a few percent on some GEMMs, and the sweeps already measured give the data to check that decision.
+
+\end{document}

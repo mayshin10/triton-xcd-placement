@@ -1,0 +1,5 @@
+shape	grid	correct	xcds_seen	rr_match	reuse_A_rr	reuse_A_hw	reuse_B_rr	reuse_B_hw	concurrent_A_hw	concurrent_B_hw	wg_time_us_median	kernel_span_us
+small_n	256x2	True	6	1.000	1.000	1.000	42.667	42.667	0.000	40.293	109.380	208.720
+gqa_kv_proj	256x8	True	6	1.000	2.667	2.667	42.667	42.667	1.750	13.050	129.320	628.860
+square_tile128	64x64	True	6	1.000	21.333	21.333	10.667	10.667	20.344	0.950	384.580	3917.760
+square_tile256	32x32	True	6	1.000	10.667	10.667	5.333	5.333	8.551	0.508	662.620	3735.200

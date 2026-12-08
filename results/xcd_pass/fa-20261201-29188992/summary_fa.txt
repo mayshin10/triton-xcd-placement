@@ -1,0 +1,7 @@
+workload	G	off	placebo	force	auto	reorder	off+align	placebo+align	force+align	decision(auto)
+mha_b4_s4k	1	5.177(1.00x)	5.184(1.00x)	5.014(1.03x)	5.004(1.03x)	5.004(1.03x)	5.181(1.00x)	5.179(1.00x)	5.008(1.03x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]
+gqa4_b4_s4k	4	5.079(1.00x)	5.092(1.00x)	4.928(1.03x)	4.915(1.03x)	4.904(1.04x)	5.086(1.00x)	5.092(1.00x)	4.922(1.03x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]
+gqa8_b2_s8k	8	19.375(1.00x)	19.397(1.00x)	19.638(0.99x)	19.656(0.99x)	19.624(0.99x)	19.513(0.99x)	19.375(1.00x)	19.619(0.99x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:8*tt.get_num_programs, d3:HQ*tt.get_num_programs]
+mha_b16_s1k	1	0.773(1.00x)	0.774(1.00x)	0.771(1.00x)	0.773(1.00x)	0.774(1.00x)	0.771(1.00x)	0.775(1.00x)	0.773(1.00x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:HQ*tt.get_num_programs]
+gqa4_b1_s16k	4	19.262(1.00x)	19.204(1.00x)	19.536(0.99x)	19.427(0.99x)	19.470(0.99x)	19.229(1.00x)	19.196(1.00x)	19.498(0.99x)	remap: contiguous chunks, only if tt.get_num_programs <= 50, grid linearized, X=6; digits [d0:1, d1:tt.get_num_programs, d2:4*tt.get_num_programs, d3:HQ*tt.get_num_programs]
+incorrect or failed configs: 0

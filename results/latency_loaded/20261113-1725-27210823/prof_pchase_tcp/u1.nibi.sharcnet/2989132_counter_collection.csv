@@ -1,0 +1,26 @@
+"Correlation_Id","Dispatch_Id","Agent_Id","Queue_Id","Process_Id","Thread_Id","Grid_Size","Kernel_Id","Kernel_Name","Workgroup_Size","LDS_Block_Size","Scratch_Size","VGPR_Count","Accum_VGPR_Count","SGPR_Count","Counter_Name","Counter_Value","Start_Timestamp","End_Timestamp"
+3,3,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",64.000000,1808556533908221,1808556535366191
+7,7,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",128.000000,1808556551661321,1808556553126539
+10,10,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",192.000000,1808556593554495,1808556595283753
+13,13,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",256.000000,1808556595549195,1808556597028834
+16,16,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",20384.000000,1808556597175176,1808556599599285
+19,19,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",20512.000000,1808556599748351,1808556602180352
+22,22,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",21024.000000,1808556602363509,1808556604877194
+25,25,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",22048.000000,1808556605106902,1808556607950647
+28,28,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",24096.000000,1808556608370001,1808556611708695
+31,31,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",28192.000000,1808556612871564,1808556616901498
+34,34,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",36384.000000,1808556617929772,1808556623830334
+37,37,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",44576.000000,1808556624774282,1808556632438431
+40,40,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",52768.000000,1808556634262950,1808556643410102
+43,43,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",69152.000000,1808556647272152,1808556662746992
+46,46,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808556666299947,1808556685806572
+49,49,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808556692028292,1808556711722481
+52,52,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808556723563111,1808556743224410
+55,55,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808556768184683,1808556787817584
+58,58,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808556832811910,1808556854333430
+61,61,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808556933074841,1808556956545595
+64,64,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808557060499494,1808557085457903
+67,67,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808557239499565,1808557267649448
+70,70,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808557490599516,1808557520537802
+73,73,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808557947663201,1808557979942631
+76,76,"Agent 4",1,2989132,2989132,64,11,"chase(unsigned int const*, unsigned int, unsigned int, unsigned long long*)",64,0,0,8,0,16,"TCP_TCC_READ_REQ_sum",85536.000000,1808559034552137,1808559069052449

@@ -1,0 +1,11 @@
+workload	variant	ms	l2_hit	fabric_rd_M	dram_rd_M
+gqa4_b1_s16k	auto	19.282	0.963	8.87	8.87
+gqa4_b1_s16k	off	18.889	0.958	10.75	10.75
+gqa4_b4_s4k	auto	4.868	0.944	3.21	3.21
+gqa4_b4_s4k	off	4.984	0.921	4.97	4.97
+gqa8_b2_s8k	auto	19.444	0.959	9.66	9.66
+gqa8_b2_s8k	off	19.089	0.951	12.01	12.01
+mha_b16_s1k	auto	0.760	0.837	1.62	1.62
+mha_b16_s1k	off	0.780	0.438	6.85	6.85
+mha_b4_s4k	auto	4.905	0.925	4.66	4.66
+mha_b4_s4k	off	5.090	0.800	14.25	14.25

@@ -1,0 +1,7 @@
+workload	torch_ms	baseline	remap	remap+stream	gain_remap	gain_best	vs_torch	vs_stock	spread	all_ok
+small_n	0.198	0.288(128,g1,none)	0.275(128,g8,none)	0.275(128,g8,none)	1.048	1.048	0.72	1.05	1.22	True
+gqa_kv_proj	0.623	0.834(128,g4,none)	0.802(128,g1,none)	0.802(128,g1,none)	1.039	1.039	0.78	1.04	1.02	True
+square8k	2.709	2.884(256,g16,none)	2.887(256,g16,none)	2.887(256,g16,none)	0.999	0.999	0.94	1.20	1.02	True
+square4k	0.385	0.442(128,g16,none)	0.434(128,g4,none)	0.434(128,g4,none)	1.019	1.019	0.89	1.05	1.02	True
+geomean gain_best: 1.026
+nt bit found in ISA for streaming loads: ['True']

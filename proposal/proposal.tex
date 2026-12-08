@@ -1,0 +1,147 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\_\do\/\do.\do:}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+
+\titlespacing*{\section}{0pt}{1.1ex plus .3ex}{0.4ex}
+\titleformat*{\section}{\large\bfseries}
+\setlist{nosep, leftmargin=1em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.15ex}
+
+% Placeholder for numbers that are not measured yet.
+\newcommand{\blank}{\underline{\hspace{2.2em}}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\vspace{-1.5em}Reuse-Aware Software Pipelining for Chiplet GPUs\\[0.3ex]
+  \large EECE 578A (2026W) Course Project Proposal}
+\author{Minyoung Shin (82500075)}
+\date{October 23, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section{Introduction}
+
+GEMM (General Matrix Multiplication) and attention kernels take most of the time in LLM (Large Language Model) training and inference. Each workgroup (a thread block on NVIDIA) computes one output tile by iterating along K, loading input tiles at every step. Per-CU (Compute Unit; SM on NVIDIA) matrix throughput has grown much faster than on-chip memory capacity, and HBM latency in cycles has not improved, so one K iteration often finishes before its next input tile arrives. GPUs usually hide this latency by switching among many resident wavefronts (warps on NVIDIA). Modern kernels, however, use large tiles that fill the on-chip memory, leaving only one or two workgroups per CU, so this is no longer enough.
+
+Compilers address this with software pipelining, prefetching input tiles several iterations ahead into LDS (Local Data Share, the per-CU scratchpad). Each load needs enough buffers to cover its latency with the computation of the iterations in between~\cite{mowry1992}. Current compilers, however, give every load the same number of buffers, while on chiplet GPUs the latency of loads in the same loop can differ by a large factor. On AMD MI300, each XCD (Accelerator Complex Die) has a private L2, and workgroups are dispatched to XCDs in round-robin order. A tile shared by workgroups on the same XCD hits in L2, while a tile used by only one workgroup goes to the Infinity Cache or to remote HBM. With only 64\,KB of LDS per CU, uniform allocation wastes buffers on fast loads and leaves slow loads without enough buffers to hide their latency.
+
+We propose to choose the number of buffers per load from a compile-time analysis of cross-workgroup reuse, under a fixed LDS budget. We will implement this in Triton's AMD software pipeliner and evaluate it on AMD MI300A, using attention kernels and GEMMs with uneven operand reuse and short per-iteration compute. We expect that per-load allocation will speed up such loops at an equal LDS budget, and that it will bring no benefit for large tiles, where compute already covers latency.
+
+\textbf{Problem.} Given a fixed LDS budget, how should a compiler choose a per-load software pipelining depth from cross-workgroup reuse found at compile time, so that loop iterations on chiplet GPUs are not delayed by their slowest load?
+
+\textbf{Measures of success.} We will measure the kernel time of these loops with our allocation, with stock Triton, and with the best per-load allocation found by exhaustive search. We will also measure per-load L2 hit rates and compare them with what our analysis predicts, to check that any speedup comes from the reuse we assume.
+
+\section{Background and Prior Work}
+\textbf{Software pipelining} overlaps loads of future iterations with the current computation \cite{lam88,rau94}. Modulo scheduling assigns each operation a stage. The number of in-flight copies of a value (here, LDS buffers) depends on its stage distance, which is chosen to cover the operation's latency. Most schedulers assume a fixed latency per operation class. Cache-sensitive modulo scheduling for VLIW processors \cite{ding97,csms} predicted per-load hit or miss latency from reuse, but it considered reuse within a single processor and a register budget. On a GPU, the latency of a global load depends on where the data hits in the memory hierarchy, which depends on which other workgroups touch it and where they run.
+
+\textbf{Triton} \cite{triton} has one setting per kernel, \code{num\_stages}. Its NVIDIA and AMD pipeliners both use it for all loads by default, and the autotuner searches it per kernel. CUTLASS-style libraries also use one stage count per kernel. ALCOP~\cite{alcop} automates load-compute pipelining in TVM, but it also selects the pipelining depth per kernel rather than per operand. None of these use the reuse of each operand to set its depth.
+
+\textbf{Reuse and locality analysis} \cite{wolflam91} uses affine index functions to find which loop iterations touch the same data. GPU work has used similar ideas across thread blocks: locality-aware CTA clustering \cite{ctaclustering} reorders CTAs so that blocks sharing data run together and hit in cache. Stream-K \cite{streamk} instead splits GEMM work differently across processors to balance the load. Both change how work is placed or split. We leave the hardware's workgroup-to-XCD dispatch unchanged and instead adapt the buffering to it. On MI300, the GPU is split into several XCDs (chiplets), each with a private L2, behind a shared MALL \cite{cdna3}. Whether two workgroups share an L2 hit therefore depends on whether they are dispatched to the same XCD.
+
+To our knowledge, no pipeliner chooses per-load buffer depth from an analysis of how the load's address depends on \code{program\_id}, combined with the target's XCD dispatch and the measured latency of each hierarchy level.
+
+\section{Idea}
+
+Our pass has three parts, all inside Triton's AMD backend. The \emph{analysis} writes the address of each pipelined load as a function of \code{program\_id}, using the affine information Triton already tracks. Combined with the workgroup-to-XCD dispatch rule, this tells us how many workgroups on the same XCD read the same tile, and therefore how likely the load is to hit in L2, to hit in the Infinity Cache, or to go to HBM. The XCD count is read from the device rather than hard-coded.
+
+The \emph{cost model} turns these probabilities into an expected latency $L_i$ per load, using hit latencies measured once per device with pointer-chasing microbenchmarks. It then chooses buffer counts $b_i$ that cover as much of each $L_i$ as possible while keeping $\sum_i b_i s_i$, where $s_i$ is the tile size of load $i$, within the LDS budget. The \emph{transformation} replaces the single buffer count that Triton's AMD pipeliner applies to every load, since it has no per-load option, with these per-load counts and matching stages, while keeping the pipeliner's existing legality checks.
+
+We expect the largest gains where operand reuse is most uneven, as in small-$N$ GEMMs, where the weight tile is shared by every workgroup but each activation tile is read by only a few. Large-tile GEMMs, which already fill LDS with a single stage, are a control case where we expect no change.
+
+\section{Evaluation Plan}
+
+All experiments run on the AMD MI300A nodes of the Nibi cluster (Digital Research Alliance of Canada, formerly Compute Canada), with Triton built from source (commit \code{1d503a35}) inside AMD's ROCm~7.2 PyTorch container. Since few readers will have this hardware, we will release the raw measurements together with the scripts that produce every table and figure from them. The benchmarks are fp16 GEMMs chosen to cover different amounts of operand reuse (Table~\ref{tab:shapes}); we add attention kernels if time allows.
+
+\begin{table}[h]\centering\small
+\caption{Benchmark GEMMs.}\label{tab:shapes}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Shape & $M \times N \times K$ & Tile & Operand reuse \\
+\midrule
+Small-$N$ (MoE) & $32768 \times 256 \times 4096$ & $128^2{\times}64$ & $B$ shared by all, $A$ by few \\
+GQA K/V projection & $32768 \times 1024 \times 4096$ & $128^2{\times}64$ & Uneven \\
+Square, small tile & $8192^3$ & $128^2{\times}64$ & Balanced \\
+Square, large tile & $8192^3$ & $256^2{\times}64$ & Control (LDS full) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We compare against two baselines. Stock Triton represents current practice with uniform buffering, and an exhaustive search over all per-operand buffer counts that fit in LDS (the oracle) gives the best any cost model could reach; \code{torch.matmul} (hipBLASLt) is a vendor reference. We report speedup over stock Triton and how close we get to the oracle, as geometric means over shapes with variation across repeated runs. L2 hit rates from rocprofv3 test the analysis against the hardware, and compile time, LDS use and register use show that the pass does not add cost elsewhere. Every output is checked against \code{torch.matmul}, and lit tests check the transformed IR.
+
+If the project succeeds, the main figure will show, for each shape, the speedup of our pass and of the oracle over stock Triton, next to a heatmap of measured time over ($A$ buffers, $B$ buffers) with the cost model's choice marked.
+
+\section{Tiered Goals}
+
+\textbf{75\% goal.} The pipeliner accepts per-operand buffer counts. On four GEMM shapes, an exhaustive sweep with L2 hit rates quantifies the gain of the best per-operand setting over the best uniform \code{num\_stages}.
+
+\textbf{100\% goal.} The pass chooses counts by static analysis alone, reaching at least 95\% of the sweep's best (geometric mean) on MI300A, and never more than 2\% slower than the best uniform setting.
+
+\textbf{125\% goal.} The pass also handles attention, whose K and V loads feed two dot products separated by softmax, and is submitted upstream to Triton.
+
+\section{Schedule and Risks}
+
+\begin{table}[h]\centering\small
+\begin{tabularx}{0.92\linewidth}{@{}lX@{}}
+\toprule
+Week & Plan \\
+\midrule
+Oct 30 & Dispatch-order kernel and pointer-chasing latencies per hierarchy level \\
+Nov 6 & Per-operand override; exhaustive sweep with L2 counters \\
+Nov 13 & Check-in: sweep results and a first prototype of the analysis \\
+Nov 20 & Cost model and pipeliner transformation as a pass; lit tests \\
+Nov 27 & Benchmark harness; attention kernels \\
+Dec 4 / 7 & Demo / final report \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The main risk is that the oracle shows little benefit over uniform buffering. We would then report this negative result, explain it with the measured L2 data, and try more shapes to find where it does matter. Changing the pipeliner per load may also break its schedule legality or its async-copy synchronization; in that case we would run the experiments with hand-written Gluon kernels first and limit the pass to loops where its correctness is easy to check. If rocprofv3 does not give reliable L2 counters on MI300A, we will check the model with timing only. Finally, MI300A nodes are booked whole and queues can be long, so we group sweeps into a few jobs, and compilation and lit tests run on CPU nodes, which need no GPU.
+
+\section{Preliminary Work}
+
+The environment is set up. Triton builds from source in the container, and the device reports 6 XCDs, 228 CUs and 64\,KB of LDS per CU. Table~\ref{tab:baseline} shows stock Triton on MI300A, and every output matched \code{torch.matmul}. For all four shapes the best setting is two stages. At that setting the $128{\times}128$ kernels already use half of the LDS (32\,KB), and a third stage fills it and makes them slower, so uniform buffering leaves little room to add buffers only where they are needed.
+
+\begin{table}[h]\centering\small
+\caption{Stock Triton on MI300A (fp16, best number of stages per shape, median of 5 runs).}\label{tab:baseline}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Shape & Stages & Time (ms) & TFLOP/s & \code{torch.matmul} (ms) & Triton/torch \\
+\midrule
+Small-$N$ & 2 & 0.283 & 243 & 0.204 & 0.72 \\
+GQA K/V projection & 2 & 0.811 & 339 & 0.615 & 0.76 \\
+Square, small tile & 2 & 3.268 & 336 & 2.643 & 0.81 \\
+Square, large tile & 2 & 2.907 & 378 & 2.646 & 0.91 \\
+\midrule
+Geomean & & & & & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{cdna3} AMD. 2023. \emph{AMD CDNA 3 Architecture} (white paper).
+\bibitem{alcop} Guyue Huang, Yang Bai, Liu Liu, Yuke Wang, Bei Yu, Yufei Ding, and Yuan Xie. 2023. ALCOP: Automatic Load-Compute Pipelining in Deep Learning Compiler for AI-GPUs. In \emph{MLSys}.
+\bibitem{ding97} Chen Ding, Steve Carr, and Phil Sweany. 1997. Modulo Scheduling with Cache Reuse Information. In \emph{Euro-Par}.
+\bibitem{lam88} Monica Lam. 1988. Software Pipelining: An Effective Scheduling Technique for VLIW Machines. In \emph{PLDI}.
+\bibitem{ctaclustering} Ang Li, Shuaiwen Leon Song, Weifeng Liu, Xu Liu, Akash Kumar, and Henk Corporaal. 2017. Locality-Aware CTA Clustering for Modern GPUs. In \emph{ASPLOS}.
+\bibitem{mowry1992} Todd C. Mowry, Monica S. Lam, and Anoop Gupta. 1992. Design and Evaluation of a Compiler Algorithm for Prefetching. In \emph{ASPLOS}.
+\bibitem{streamk} Muhammad Osama, Duane Merrill, Cris Cecka, Michael Garland, and John D. Owens. 2023. Stream-K: Work-Centric Parallel Decomposition for Dense Matrix-Matrix Multiplication on the GPU. In \emph{PPoPP}.
+\bibitem{rau94} B. Ramakrishna Rau. 1994. Iterative Modulo Scheduling: An Algorithm for Software Pipelining Loops. In \emph{MICRO}.
+\bibitem{csms} F. Jes\'us S\'anchez and Antonio Gonz\'alez. 1997. Cache Sensitive Modulo Scheduling. In \emph{MICRO}.
+\bibitem{triton} Philippe Tillet, H. T. Kung, and David Cox. 2019. Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations. In \emph{MAPL}.
+\bibitem{wolflam91} Michael E. Wolf and Monica S. Lam. 1991. A Data Locality Optimizing Algorithm. In \emph{PLDI}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1514 @@
+diff --git a/bin/RegisterTritonDialects.h b/bin/RegisterTritonDialects.h
+index 91e448eac..05429af15 100644
+--- a/bin/RegisterTritonDialects.h
++++ b/bin/RegisterTritonDialects.h
+@@ -123,6 +123,7 @@ inline void registerTritonDialects(mlir::DialectRegistry &registry) {
+   mlir::registerTritonAMDGPUSinkLayoutConversions();
+   mlir::registerTritonAMDGPUPrepareIfCombining();
+   mlir::registerTritonAMDGPUMoveUpPrologueLoads();
++  mlir::registerTritonAMDGPUXCDPlacement();
+   mlir::registerTritonAMDGPUBlockPingpong();
+   mlir::registerTritonAMDGPUPipeline();
+   mlir::registerTritonAMDGPUScheduleLoops();
+diff --git a/test/TritonGPU/amd/amd-xcd-placement.mlir b/test/TritonGPU/amd/amd-xcd-placement.mlir
+new file mode 100644
+index 000000000..1a50a0af8
+--- /dev/null
++++ b/test/TritonGPU/amd/amd-xcd-placement.mlir
+@@ -0,0 +1,250 @@
++// RUN: triton-opt %s -split-input-file -tritonamdgpu-xcd-placement="num-xcds=6" | FileCheck %s
++// RUN: triton-opt %s -split-input-file -tritonamdgpu-xcd-placement="num-xcds=6 mode=analyze" | FileCheck %s --check-prefix=ANALYZE
++
++// Grouped GEMM ordering (Triton tutorial, GROUP_SIZE_M = 4): A is shared by
++// programs that differ in the column digit, B by programs that differ in the row
++// digit (consecutive programs) and the group digit. B already has consecutive
++// sharers, so only the XCD-contiguous chunking is applied.
++
++// CHECK-LABEL: tt.func public @gemm_grouped
++// CHECK-SAME: amdgpu.xcd_placement = "remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arith.divsi]"
++// CHECK: %[[PID:.*]] = tt.get_program_id x
++// CHECK: %[[N:.*]] = tt.get_num_programs x
++// CHECK: %[[X:.*]] = arith.remui %[[PID]], %{{.*}}
++// CHECK: %[[L:.*]] = arith.select
++// CHECK-NOT: tt.get_program_id
++// CHECK: arith.divsi %[[L]]
++// ANALYZE-LABEL: tt.func public @gemm_grouped
++// ANALYZE-SAME: (analyze only, not applied)
++// ANALYZE-NOT: tt.get_num_programs
++// ANALYZE: tt.return
++module {
++  tt.func public @gemm_grouped(%a: !tt.ptr<f16>, %b: !tt.ptr<f16>, %c: !tt.ptr<f16>, %M: i32, %N: i32) {
++    %c4 = arith.constant 4 : i32
++    %c127 = arith.constant 127 : i32
++    %c128 = arith.constant 128 : i32
++    %pid = tt.get_program_id x : i32
++    %t0 = arith.addi %M, %c127 : i32
++    %npm = arith.divsi %t0, %c128 : i32
++    %t1 = arith.addi %N, %c127 : i32
++    %npn = arith.divsi %t1, %c128 : i32
++    %npig = arith.muli %npn, %c4 : i32
++    %gid = arith.divsi %pid, %npig : i32
++    %fpm = arith.muli %gid, %c4 : i32
++    %rest = arith.subi %npm, %fpm : i32
++    %gsm = arith.minsi %rest, %c4 : i32
++    %r = arith.remsi %pid, %npig : i32
++    %r2 = arith.remsi %r, %gsm : i32
++    %pm = arith.addi %fpm, %r2 : i32
++    %pn = arith.divsi %r, %gsm : i32
++    %pa = tt.addptr %a, %pm : !tt.ptr<f16>, i32
++    %va = tt.load %pa : !tt.ptr<f16>
++    %pb = tt.addptr %b, %pn : !tt.ptr<f16>, i32
++    %vb = tt.load %pb : !tt.ptr<f16>
++    %s = arith.addf %va, %vb : f16
++    %cm = arith.muli %pm, %N : i32
++    %co = arith.addi %cm, %pn : i32
++    %pc = tt.addptr %c, %co : !tt.ptr<f16>, i32
++    tt.store %pc, %s : !tt.ptr<f16>
++    tt.return
++  }
++}
++
++// -----
++
++// GQA decode in vLLM order (batch fastest): K is shared by the G = 4 query
++// heads of a group, which are B programs apart. The head-in-group digit d1 is
++// moved to the fastest position.
++
++// CHECK-LABEL: tt.func public @decode_vllm
++// CHECK-SAME: amdgpu.xcd_placement = "remap: contiguous chunks, digits {d1} moved to the fastest positions, X=6; digits [d0:1, d1:arg3, d2:4*arg3, d3:arg3*arg4]"
++// CHECK: tt.get_num_programs x
++// CHECK: arith.andi
++// CHECK: %[[P:.*]] = arith.select
++// CHECK: arith.remsi %[[P]], %arg3
++module {
++  tt.func public @decode_vllm(%q: !tt.ptr<f16>, %k: !tt.ptr<f16>, %o: !tt.ptr<f16>, %B: i32, %HQ: i32, %skb: i32, %skh: i32) {
++    %c4 = arith.constant 4 : i32
++    %pid = tt.get_program_id x : i32
++    %b = arith.remsi %pid, %B : i32
++    %r = arith.divsi %pid, %B : i32
++    %hq = arith.remsi %r, %HQ : i32
++    %s = arith.divsi %r, %HQ : i32
++    %hkv = arith.divsi %hq, %c4 : i32
++    %kb = arith.muli %b, %skb : i32
++    %kh = arith.muli %hkv, %skh : i32
++    %ko0 = arith.addi %kb, %kh : i32
++    %ko = arith.addi %ko0, %s : i32
++    %pk = tt.addptr %k, %ko : !tt.ptr<f16>, i32
++    %vk = tt.load %pk : !tt.ptr<f16>
++    %qb = arith.muli %b, %HQ : i32
++    %qo0 = arith.addi %qb, %hq : i32
++    %qo1 = arith.muli %s, %B : i32
++    %qo2 = arith.muli %qo1, %HQ : i32
++    %qo = arith.addi %qo0, %qo2 : i32
++    %pq = tt.addptr %q, %qo : !tt.ptr<f16>, i32
++    %vq = tt.load %pq : !tt.ptr<f16>
++    %x = arith.mulf %vk, %vq : f16
++    %po = tt.addptr %o, %qo : !tt.ptr<f16>, i32
++    tt.store %po, %x : !tt.ptr<f16>
++    tt.return
++  }
++}
++
++// -----
++
++// GQA decode with the G heads of a group innermost: hq = hkv0 * G + g and
++// hkv = hq // G. The sharers are already consecutive, so only chunking.
++
++// CHECK-LABEL: tt.func public @decode_inner
++// CHECK-SAME: amdgpu.xcd_placement = "remap: contiguous chunks, X=6; digits [d0:1, d1:4, d2:4*arg3]"
++module {
++  tt.func public @decode_inner(%q: !tt.ptr<f16>, %k: !tt.ptr<f16>, %o: !tt.ptr<f16>, %HKV: i32, %skh: i32) {
++    %c4 = arith.constant 4 : i32
++    %pid = tt.get_program_id x : i32
++    %g = arith.remsi %pid, %c4 : i32
++    %r = arith.divsi %pid, %c4 : i32
++    %hkv0 = arith.remsi %r, %HKV : i32
++    %s = arith.divsi %r, %HKV : i32
++    %hq0 = arith.muli %hkv0, %c4 : i32
++    %hq = arith.addi %hq0, %g : i32
++    %hkv = arith.divsi %hq, %c4 : i32
++    %kh = arith.muli %hkv, %skh : i32
++    %ko = arith.addi %kh, %s : i32
++    %pk = tt.addptr %k, %ko : !tt.ptr<f16>, i32
++    %vk = tt.load %pk : !tt.ptr<f16>
++    %pq = tt.addptr %q, %pid : !tt.ptr<f16>, i32
++    %vq = tt.load %pq : !tt.ptr<f16>
++    %x = arith.mulf %vk, %vq : f16
++    %po = tt.addptr %o, %pid : !tt.ptr<f16>, i32
++    tt.store %po, %x : !tt.ptr<f16>
++    tt.return
++  }
++}
++
++// -----
++
++// Element-wise kernel: every load is private, nothing changes.
++
++// CHECK-LABEL: tt.func public @vector_add
++// CHECK-SAME: amdgpu.xcd_placement = "keep: no shared load
++// CHECK-NOT: tt.get_num_programs
++module {
++  tt.func public @vector_add(%x: !tt.ptr<f32>, %y: !tt.ptr<f32>, %z: !tt.ptr<f32>) {
++    %c1024 = arith.constant 1024 : i32
++    %pid = tt.get_program_id x : i32
++    %off = arith.muli %pid, %c1024 : i32
++    %rng = tt.make_range {end = 1024 : i32, start = 0 : i32} : tensor<1024xi32>
++    %offs = tt.splat %off : i32 -> tensor<1024xi32>
++    %idx = arith.addi %offs, %rng : tensor<1024xi32>
++    %xs = tt.splat %x : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
++    %xp = tt.addptr %xs, %idx : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
++    %xv = tt.load %xp : tensor<1024x!tt.ptr<f32>>
++    %ys = tt.splat %y : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
++    %yp = tt.addptr %ys, %idx : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
++    %yv = tt.load %yp : tensor<1024x!tt.ptr<f32>>
++    %zv = arith.addf %xv, %yv : tensor<1024xf32>
++    %zs = tt.splat %z : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
++    %zp = tt.addptr %zs, %idx : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
++    tt.store %zp, %zv : tensor<1024x!tt.ptr<f32>>
++    tt.return
++  }
++}
++
++// -----
++
++// A program that waits on a flag could deadlock after reordering.
++
++// CHECK-LABEL: tt.func public @spin_lock
++// CHECK-SAME: amdgpu.xcd_placement = "skip: compare-and-swap
++module {
++  tt.func public @spin_lock(%lock: !tt.ptr<i32>, %a: !tt.ptr<f16>) {
++    %c0 = arith.constant 0 : i32
++    %c1 = arith.constant 1 : i32
++    %pid = tt.get_program_id x : i32
++    %old = tt.atomic_cas acq_rel, gpu, %lock, %c0, %c1 : (!tt.ptr<i32>, i32, i32) -> i32
++    %p = tt.addptr %a, %pid : !tt.ptr<f16>, i32
++    %v = tt.load %p : !tt.ptr<f16>
++    tt.store %p, %v : !tt.ptr<f16>
++    tt.return
++  }
++}
++
++// -----
++
++// Persistent kernel: programs loop over tiles with a stride of num_programs.
++
++// CHECK-LABEL: tt.func public @persistent
++// CHECK-SAME: amdgpu.xcd_placement = "skip: persistent kernel
++module {
++  tt.func public @persistent(%a: !tt.ptr<f16>, %T: i32) {
++    %pid = tt.get_program_id x : i32
++    %np = tt.get_num_programs x : i32
++    scf.for %t = %pid to %T step %np : i32 {
++      %p = tt.addptr %a, %t : !tt.ptr<f16>, i32
++      %v = tt.load %p : !tt.ptr<f16>
++      tt.store %p, %v : !tt.ptr<f16>
++    }
++    tt.return
++  }
++}
++
++// -----
++
++// Two-dimensional grid, every program reads its own element: nothing to share.
++
++// CHECK-LABEL: tt.func public @grid_2d
++// CHECK-SAME: amdgpu.xcd_placement = "keep: no shared load; digits [d0:1, d1:num_programs_x]"
++module {
++  tt.func public @grid_2d(%a: !tt.ptr<f16>) {
++    %px = tt.get_program_id x : i32
++    %py = tt.get_program_id y : i32
++    %o = arith.addi %px, %py : i32
++    %p = tt.addptr %a, %o : !tt.ptr<f16>, i32
++    %v = tt.load %p : !tt.ptr<f16>
++    tt.store %p, %v : !tt.ptr<f16>
++    tt.return
++  }
++}
++
++// -----
++
++// Attention-like 2-D grid: x = query block, y = batch*head. K is shared by the
++// query blocks of one head, which are consecutive in the linearized grid.
++
++// CHECK-LABEL: tt.func public @attention_2d
++// CHECK-SAME: amdgpu.xcd_placement = "remap: contiguous chunks, only if num_programs_x <= 50, grid linearized, X=6; digits [d0:1, d1:num_programs_x]"
++// CHECK: %[[X:.*]] = tt.get_program_id x
++// CHECK: %[[Y:.*]] = tt.get_program_id y
++// CHECK: %[[Z:.*]] = tt.get_program_id z
++// CHECK: %[[NX:.*]] = tt.get_num_programs x
++// CHECK: %[[NY:.*]] = tt.get_num_programs y
++// CHECK: %[[NZ:.*]] = tt.get_num_programs z
++// CHECK: arith.cmpi ult
++// CHECK: arith.select
++// CHECK: arith.cmpi ule
++// CHECK: %[[F:.*]] = arith.select
++// CHECK: %[[X2:.*]] = arith.remui %[[F]]
++// CHECK: %[[Y1:.*]] = arith.divui %[[F]]
++// CHECK: %[[Y2:.*]] = arith.remui %[[Y1]]
++// CHECK: arith.muli %[[X2]]
++// CHECK: arith.muli %[[Y2]]
++module {
++  tt.func public @attention_2d(%q: !tt.ptr<f16>, %k: !tt.ptr<f16>, %o: !tt.ptr<f16>, %sq: i32, %sk: i32) {
++    %c128 = arith.constant 128 : i32
++    %m = tt.get_program_id x : i32
++    %bh = tt.get_program_id y : i32
++    %qm = arith.muli %m, %c128 : i32
++    %qh = arith.muli %bh, %sq : i32
++    %qo = arith.addi %qm, %qh : i32
++    %pq = tt.addptr %q, %qo : !tt.ptr<f16>, i32
++    %vq = tt.load %pq : !tt.ptr<f16>
++    %kh = arith.muli %bh, %sk : i32
++    %pk = tt.addptr %k, %kh : !tt.ptr<f16>, i32
++    %vk = tt.load %pk : !tt.ptr<f16>
++    %x = arith.mulf %vq, %vk : f16
++    %po = tt.addptr %o, %qo : !tt.ptr<f16>, i32
++    tt.store %po, %x : !tt.ptr<f16>
++    tt.return
++  }
++}
+diff --git a/third_party/amd/backend/compiler.py b/third_party/amd/backend/compiler.py
+index 2e2522e32..e74663420 100644
+--- a/third_party/amd/backend/compiler.py
++++ b/third_party/amd/backend/compiler.py
+@@ -12,6 +12,7 @@ import hashlib
+ import tempfile
+ import re
+ import functools
++import glob
+ import warnings
+ from pathlib import Path
+ 
+@@ -269,6 +270,11 @@ class HIPOptions:
+     # eligible loop are left untouched. MFMA accumulators pinned with `cd_regclass` keep their
+     # pins next to the moved MFMAs.
+     schedule_hint: str = ''
++    # Reuse-aware placement of programs on XCDs (tritonamdgpu-xcd-placement):
++    # "off", "analyze" (report only), "auto", or "force". num_xcds = 0 reads the
++    # XCD count of the device (TRITON_AMD_NUM_XCDS overrides it).
++    xcd_placement: str = "off"
++    num_xcds: int = 0
+ 
+     # Experimental: intended for development and debugging; may change or be removed without notice.
+     # Comma-separated LLVM function attributes; bare names are emitted as valueless attributes.
+@@ -315,6 +321,25 @@ class HIPOptions:
+         return hashlib.sha256(key.encode("utf-8")).hexdigest()
+ 
+ 
++def _detect_num_xcds():
++    """XCD count of the visible GPUs, from TRITON_AMD_NUM_XCDS or the KFD topology."""
++    env = os.environ.get("TRITON_AMD_NUM_XCDS")
++    if env:
++        return int(env)
++    counts = set()
++    for props in glob.glob("/sys/class/kfd/kfd/topology/nodes/*/properties"):
++        try:
++            kv = dict(line.split() for line in open(props) if len(line.split()) == 2)
++        except OSError:
++            continue
++        if int(kv.get("simd_count", 0)) > 0 and int(kv.get("num_xcc", 0)) > 0:
++            counts.add(int(kv["num_xcc"]))
++    if len(counts) != 1:
++        warnings.warn(f"xcd_placement: cannot determine the XCD count (found {sorted(counts)}); pass disabled")
++        return 0
++    return counts.pop()
++
++
+ class HIPBackend(BaseBackend):
+     supports_native_tensor_specialization = False
+ 
+@@ -344,6 +369,10 @@ class HIPBackend(BaseBackend):
+             opts["sanitize_overflow"] = False
+ 
+         args = {'arch': knobs.runtime.override_arch or self.target.arch}
++        if opts.get("xcd_placement", "off") not in ("off", "analyze", "auto", "force", "reorder", "placebo"):
++            raise ValueError(f"xcd_placement: unknown value {opts['xcd_placement']!r}")
++        if opts.get("xcd_placement", "off") != "off" and not opts.get("num_xcds", 0):
++            args["num_xcds"] = _detect_num_xcds()
+         if opts.get("schedule_hint", "") not in ("", "mfma-schedule"):
+             raise ValueError(f"schedule_hint: unknown value {opts['schedule_hint']!r}; supported: 'mfma-schedule'")
+ 
+@@ -451,6 +480,8 @@ class HIPBackend(BaseBackend):
+         pm.run(mod, 'make_ttgir_early')
+         pm = ir.pass_manager(mod.context)
+         pm.enable_debug()
++        if options.xcd_placement != "off":
++            amd.passes.ttgpuir.add_xcd_placement(pm, options.num_xcds, options.xcd_placement)
+         emuTF32 = False
+         passes.ttgpuir.add_coalesce(pm)
+         passes.ttgpuir.add_f32_dot_tc(pm, emuTF32)
+diff --git a/third_party/amd/include/TritonAMDGPUTransforms/Passes.td b/third_party/amd/include/TritonAMDGPUTransforms/Passes.td
+index bf91189e5..302597f40 100644
+--- a/third_party/amd/include/TritonAMDGPUTransforms/Passes.td
++++ b/third_party/amd/include/TritonAMDGPUTransforms/Passes.td
+@@ -172,6 +172,29 @@ def TritonAMDGPUMoveUpPrologueLoads
+   let dependentDialects = [];
+ }
+ 
++def TritonAMDGPUXCDPlacement : Pass<"tritonamdgpu-xcd-placement", "mlir::ModuleOp"> {
++  let summary = "Reuse-aware placement of programs on the XCDs of multi-die AMD GPUs";
++
++  let description = [{
++    Analyzes how the address of each global load depends on program_id,
++    finds loads that several programs read (shared loads), and permutes
++    program_id so that the programs sharing a tile run on one XCD and close
++    together in time. The permutation is a bijection of [0, num_programs) by
++    construction. Kernels whose programs may wait on each other, persistent
++    kernels and multi-dimensional grids are left unchanged. The decision is
++    recorded in the "amdgpu.xcd_placement" attribute of each function.
++  }];
++
++  let dependentDialects = ["mlir::arith::ArithDialect", "mlir::triton::TritonDialect"];
++
++  let options = [
++    Option<"numXCDs", "num-xcds", "int32_t", /*default=*/"0",
++           "Number of XCDs of the device (0 or 1: no change)">,
++    Option<"mode", "mode", "std::string", /*default=*/"\"auto\"",
++           "off | analyze (report only) | auto | force (always remap legal kernels, chunks only) | reorder (auto, but always reorder digits)">
++  ];
++}
++
+ def TritonAMDGPUConvertToBufferOps : Pass<"tritonamdgpu-convert-buffer-ops", "mlir::ModuleOp"> {
+   let summary = "Convert memory operations to buffer operations";
+ 
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/CMakeLists.txt b/third_party/amd/lib/TritonAMDGPUTransforms/CMakeLists.txt
+index 1e5a9ebe6..cada4918e 100644
+--- a/third_party/amd/lib/TritonAMDGPUTransforms/CMakeLists.txt
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/CMakeLists.txt
+@@ -14,6 +14,7 @@ add_triton_library(TritonAMDGPUTransforms
+   SinkLayoutConversions.cpp
+   PrepareIfCombining.cpp
+   MoveUpPrologueLoads.cpp
++  XCDPlacement.cpp
+   Pipeliner/Pipeline.cpp
+   Pipeliner/ScheduleLoops.cpp
+   Pipeliner/LowerLoops.cpp
+diff --git a/third_party/amd/lib/TritonAMDGPUTransforms/XCDPlacement.cpp b/third_party/amd/lib/TritonAMDGPUTransforms/XCDPlacement.cpp
+new file mode 100644
+index 000000000..60deb1ef3
+--- /dev/null
++++ b/third_party/amd/lib/TritonAMDGPUTransforms/XCDPlacement.cpp
+@@ -0,0 +1,1110 @@
++//===----------------------------------------------------------------------===//
++// Reuse-aware workgroup placement for multi-XCD AMD GPUs (MI300 family).
++//
++// The hardware dispatches program h of a 1-D grid to XCD (h mod X), and each
++// XCD has a private L2. Programs that read the same tile hit in L2 only if they
++// run on the same XCD at about the same time. This pass
++//
++//   1. analyzes how the address of every global load depends on program_id:
++//      it reads the div/rem chains on program_id as a mixed-radix
++//      decomposition pid = sum_j d_j * B_j (digits d_j, boundaries B_j that
++//      may be run-time SSA values), and computes the digits each load uses.
++//      Programs that differ only in digits a load does not use read the same
++//      tile of that load ("shared load");
++//   2. if some load is shared and the kernel is legal to permute, rewrites
++//      program_id into f(program_id), where f is a bijection of [0, N):
++//        - an XCD-contiguous chunking, so that XCD x runs logical programs
++//          [x*P, (x+1)*P) in order, and
++//        - optionally a digit reordering inside each full block of the top
++//          digit, which moves the digits dropped by the heaviest shared load
++//          to the fastest-varying positions, so that its sharers become
++//          consecutive logical programs.
++//
++// Both parts of f are bijections by construction (the reordering is guarded at
++// run time), so the analysis only decides profitability, never correctness.
++//===----------------------------------------------------------------------===//
++
++#include "TritonAMDGPUTransforms/Passes.h"
++#include "mlir/Analysis/SliceAnalysis.h"
++#include "mlir/Dialect/Arith/IR/Arith.h"
++#include "mlir/Dialect/SCF/IR/SCF.h"
++#include "mlir/IR/Builders.h"
++#include "mlir/IR/BuiltinAttributes.h"
++#include "mlir/IR/Matchers.h"
++#include "mlir/Interfaces/SideEffectInterfaces.h"
++#include "triton/Dialect/Triton/IR/Dialect.h"
++#include "llvm/ADT/DenseMap.h"
++#include "llvm/ADT/STLExtras.h"
++#include "llvm/ADT/SetVector.h"
++#include "llvm/ADT/SmallVector.h"
++#include "llvm/Support/raw_ostream.h"
++#include <optional>
++#include <string>
++
++namespace tt = mlir::triton;
++
++namespace mlir {
++
++#define GEN_PASS_DEF_TRITONAMDGPUXCDPLACEMENT
++#include "TritonAMDGPUTransforms/Passes.h.inc"
++
++namespace {
++
++//===----------------------------------------------------------------------===//
++// Symbolic products of pid-independent values.
++//===----------------------------------------------------------------------===//
++
++static bool valueLess(Value a, Value b) {
++  return a.getAsOpaquePointer() < b.getAsOpaquePointer();
++}
++
++// coef * leaves[0] * leaves[1] * ..., or +infinity.
++struct Prod {
++  int64_t coef = 1;
++  SmallVector<Value> leaves; // sorted by valueLess
++  bool inf = false;
++
++  static Prod infinity() {
++    Prod p;
++    p.inf = true;
++    return p;
++  }
++  bool isOne() const { return !inf && coef == 1 && leaves.empty(); }
++  bool operator==(const Prod &o) const {
++    if (inf || o.inf)
++      return inf == o.inf;
++    return coef == o.coef && leaves == o.leaves;
++  }
++  bool operator!=(const Prod &o) const { return !(*this == o); }
++};
++
++static Prod mul(const Prod &a, const Prod &b) {
++  if (a.inf || b.inf)
++    return Prod::infinity();
++  Prod r;
++  r.coef = a.coef * b.coef;
++  r.leaves = a.leaves;
++  r.leaves.append(b.leaves.begin(), b.leaves.end());
++  llvm::sort(r.leaves, valueLess);
++  return r;
++}
++
++// Is multiset a a subset of multiset b (both sorted)?
++static bool leafSubset(ArrayRef<Value> a, ArrayRef<Value> b) {
++  size_t i = 0, j = 0;
++  while (i < a.size() && j < b.size()) {
++    if (a[i] == b[j]) {
++      ++i;
++      ++j;
++    } else if (valueLess(b[j], a[i])) {
++      ++j;
++    } else {
++      return false;
++    }
++  }
++  return i == a.size();
++}
++
++// q with b == a * q, if a divides b symbolically.
++static std::optional<Prod> divExact(const Prod &b, const Prod &a) {
++  if (a.inf)
++    return std::nullopt;
++  if (b.inf)
++    return Prod::infinity();
++  if (a.coef == 0 || b.coef % a.coef != 0 || !leafSubset(a.leaves, b.leaves))
++    return std::nullopt;
++  Prod q;
++  q.coef = b.coef / a.coef;
++  SmallVector<Value> rest(b.leaves.begin(), b.leaves.end());
++  for (Value v : a.leaves)
++    rest.erase(llvm::find(rest, v));
++  q.leaves = rest;
++  return q;
++}
++
++// Order used to build the digit chain: -1 (a < b), 0, 1 (a > b), 2
++// (incomparable). Run-time leaves are assumed to be larger than constants, so
++// a product whose leaves are a strict subset of another's is the smaller one.
++static int compare(const Prod &a, const Prod &b) {
++  if (a == b)
++    return 0;
++  if (a.inf)
++    return 1;
++  if (b.inf)
++    return -1;
++  if (a.leaves == b.leaves)
++    return a.coef < b.coef ? -1 : 1;
++  if (leafSubset(a.leaves, b.leaves))
++    return -1;
++  if (leafSubset(b.leaves, a.leaves))
++    return 1;
++  return 2;
++}
++
++//===----------------------------------------------------------------------===//
++// Abstract values: how a scalar integer depends on program_id.
++//===----------------------------------------------------------------------===//
++
++// The digit (pid / lo) mod (hi / lo).
++struct View {
++  Prod lo, hi;
++};
++
++static std::optional<Prod> radix(const View &v) { return divExact(v.hi, v.lo); }
++
++struct Term {
++  Prod coeff;
++  View view;
++};
++
++struct Info {
++  bool uniform = false; // independent of program_id
++  bool opaque = false;  // depends on program_id in an unknown way
++  bool exact = false;   // value == sum(coeff * view) (+ uniform if hasOffset)
++  bool hasOffset = false;
++  bool approx = false; // a heuristic was used on the way
++  SmallVector<Term, 2> terms;
++  SmallVector<View, 2> uses; // digits the value depends on
++
++  static Info makeUniform() {
++    Info i;
++    i.uniform = true;
++    return i;
++  }
++  static Info makeOpaque() {
++    Info i;
++    i.opaque = true;
++    return i;
++  }
++  static Info makeView(View v) {
++    Info i;
++    i.exact = true;
++    i.terms.push_back({Prod(), v});
++    i.uses.push_back(v);
++    return i;
++  }
++};
++
++static Info unionOf(ArrayRef<Info> infos) {
++  Info r;
++  bool anyDep = false;
++  for (const Info &i : infos) {
++    if (i.uniform)
++      continue;
++    anyDep = true;
++    r.opaque |= i.opaque;
++    r.approx |= i.approx;
++    r.uses.append(i.uses.begin(), i.uses.end());
++  }
++  if (!anyDep)
++    return Info::makeUniform();
++  return r;
++}
++
++static Info fromTerms(SmallVector<Term, 2> terms, bool hasOffset, bool approx) {
++  if (terms.empty()) {
++    Info u = Info::makeUniform();
++    return u;
++  }
++  Info r;
++  r.exact = true;
++  r.hasOffset = hasOffset;
++  r.approx = approx;
++  for (const Term &t : terms)
++    r.uses.push_back(t.view);
++  r.terms = std::move(terms);
++  return r;
++}
++
++static Info inexact(const Info &i) {
++  Info r = i;
++  r.exact = false;
++  r.terms.clear();
++  return r;
++}
++
++static Info scaleInfo(const Info &i, const Prod &p) {
++  if (!i.exact)
++    return i;
++  Info r = i;
++  for (Term &t : r.terms)
++    t.coeff = mul(t.coeff, p);
++  return r;
++}
++
++static Info addInfo(const Info &a, const Info &b) {
++  if (a.uniform && b.uniform)
++    return Info::makeUniform();
++  if (a.uniform || b.uniform) {
++    Info r = a.uniform ? b : a;
++    r.hasOffset = true;
++    return r;
++  }
++  if (a.exact && b.exact) {
++    SmallVector<Term, 2> terms = a.terms;
++    terms.append(b.terms.begin(), b.terms.end());
++    return fromTerms(terms, a.hasOffset || b.hasOffset, a.approx || b.approx);
++  }
++  return unionOf({a, b});
++}
++
++// x // u for pid-independent u.
++static Info divInfo(const Info &x, const Prod &u, bool approx) {
++  if (u.isOne())
++    return x;
++  if (!x.exact || x.hasOffset)
++    return inexact(x);
++  if (x.terms.size() == 1 && x.terms[0].coeff.isOne()) {
++    const View &v = x.terms[0].view;
++    Prod lo = mul(v.lo, u);
++    if (!v.hi.inf && compare(lo, v.hi) != -1)
++      return Info::makeUniform(); // always 0
++    Info r = Info::makeView({lo, v.hi});
++    r.approx = x.approx || approx;
++    return r;
++  }
++  SmallVector<Term, 2> kept;
++  for (const Term &t : x.terms) {
++    if (auto q = divExact(t.coeff, u)) {
++      kept.push_back({*q, t.view});
++      continue;
++    }
++    // A term bounded by u (coeff * radix divides u) vanishes. Exact if it is
++    // the only such term; with several we accept the approximation.
++    auto r = radix(t.view);
++    if (r && !r->inf && divExact(u, mul(t.coeff, *r)))
++      continue;
++    return inexact(x);
++  }
++  bool dropped = kept.size() + 1 < x.terms.size();
++  return fromTerms(kept, false, x.approx || approx || dropped);
++}
++
++// x % u for pid-independent u.
++static Info remInfo(const Info &x, const Prod &u, bool approx) {
++  if (u.isOne())
++    return Info::makeUniform();
++  if (!x.exact || x.hasOffset)
++    return inexact(x);
++  if (x.terms.size() == 1 && x.terms[0].coeff.isOne()) {
++    const View &v = x.terms[0].view;
++    Prod hi = mul(v.lo, u);
++    Info r = Info::makeView(
++        {v.lo, (v.hi.inf || compare(hi, v.hi) == -1) ? hi : v.hi});
++    r.approx = x.approx || approx;
++    return r;
++  }
++  SmallVector<Term, 2> kept;
++  for (const Term &t : x.terms) {
++    if (divExact(t.coeff, u))
++      continue; // multiple of u
++    auto r = radix(t.view);
++    if (r && !r->inf && divExact(u, mul(t.coeff, *r))) {
++      kept.push_back(t);
++      continue;
++    }
++    return inexact(x);
++  }
++  return fromTerms(kept, false, x.approx || approx);
++}
++
++class PidAnalysis {
++public:
++  // roots: program_id of each used axis -> the digits of the linear id it is.
++  explicit PidAnalysis(DenseMap<Value, View> roots) : roots(std::move(roots)) {}
++
++  bool depends(Value v) {
++    if (roots.count(v))
++      return true;
++    auto it = depMemo.find(v);
++    if (it != depMemo.end())
++      return it->second;
++    depMemo[v] = false; // break cycles through loop-carried values
++    bool d = computeDepends(v);
++    depMemo[v] = d;
++    return d;
++  }
++
++  Info get(Value v) {
++    auto it = infoMemo.find(v);
++    if (it != infoMemo.end())
++      return it->second;
++    infoMemo[v] = Info::makeOpaque(); // break cycles conservatively
++    Info i = computeInfo(v);
++    infoMemo[v] = i;
++    return i;
++  }
++
++  // Factor a pid-independent value into a product.
++  Prod factor(Value u) {
++    APInt c;
++    if (matchPattern(u, m_ConstantInt(&c)) && c.getSExtValue() > 0) {
++      Prod p;
++      p.coef = c.getSExtValue();
++      return p;
++    }
++    if (Operation *op = u.getDefiningOp()) {
++      if (auto m = dyn_cast<arith::MulIOp>(op))
++        return mul(factor(m.getLhs()), factor(m.getRhs()));
++      if (isa<arith::ExtSIOp, arith::ExtUIOp, arith::TruncIOp>(op))
++        return factor(op->getOperand(0));
++    }
++    Prod p;
++    p.leaves.push_back(u);
++    return p;
++  }
++
++private:
++  bool computeDepends(Value v) {
++    if (auto arg = dyn_cast<BlockArgument>(v)) {
++      Operation *parent = arg.getOwner()->getParentOp();
++      if (auto forOp = dyn_cast<scf::ForOp>(parent)) {
++        if (arg == forOp.getInductionVar())
++          return depends(forOp.getLowerBound()) ||
++                 depends(forOp.getUpperBound()) || depends(forOp.getStep());
++        unsigned idx = arg.getArgNumber() - 1;
++        auto yield = cast<scf::YieldOp>(forOp.getBody()->getTerminator());
++        return depends(forOp.getInitArgs()[idx]) ||
++               depends(yield.getOperand(idx));
++      }
++      if (isa<tt::FuncOp>(parent))
++        return false;
++      for (Value o : parent->getOperands())
++        if (depends(o))
++          return true;
++      return parentRegionsDepend(parent);
++    }
++    Operation *op = v.getDefiningOp();
++    if (isa<tt::GetProgramIdOp>(op))
++      return true;
++    for (Value o : op->getOperands())
++      if (depends(o))
++        return true;
++    return op->getNumRegions() > 0 && parentRegionsDepend(op);
++  }
++
++  bool parentRegionsDepend(Operation *op) {
++    bool d = false;
++    op->walk([&](Operation *inner) {
++      if (inner == op || d)
++        return;
++      if (isa<tt::GetProgramIdOp>(inner)) {
++        d = true;
++        return;
++      }
++      for (Value o : inner->getOperands())
++        if (depends(o)) {
++          d = true;
++          return;
++        }
++    });
++    return d;
++  }
++
++  // The divisor of a div/rem, accepting min/max(x, u) as u (exact except at
++  // the boundary, e.g. the last, partial group of a grouped GEMM ordering).
++  std::optional<std::pair<Prod, bool>> divisor(Value d) {
++    if (!depends(d))
++      return std::make_pair(factor(d), false);
++    Operation *op = d.getDefiningOp();
++    if (op && isa<arith::MinSIOp, arith::MinUIOp, arith::MaxSIOp,
++                  arith::MaxUIOp>(op)) {
++      Value a = op->getOperand(0), b = op->getOperand(1);
++      if (!depends(a))
++        return std::make_pair(factor(a), true);
++      if (!depends(b))
++        return std::make_pair(factor(b), true);
++    }
++    return std::nullopt;
++  }
++
++  Info computeInfo(Value v) {
++    if (!depends(v))
++      return Info::makeUniform();
++    if (auto it = roots.find(v); it != roots.end())
++      return Info::makeView(it->second);
++    if (auto arg = dyn_cast<BlockArgument>(v)) {
++      if (auto forOp = dyn_cast<scf::ForOp>(arg.getOwner()->getParentOp()))
++        if (arg == forOp.getInductionVar())
++          return unionOf({get(forOp.getLowerBound()),
++                          get(forOp.getUpperBound()), get(forOp.getStep())});
++      return Info::makeOpaque();
++    }
++    Operation *op = v.getDefiningOp();
++    if (isa<arith::ExtSIOp, arith::ExtUIOp, arith::TruncIOp,
++            arith::IndexCastOp, arith::IndexCastUIOp>(op))
++      return get(op->getOperand(0));
++    if (auto add = dyn_cast<arith::AddIOp>(op))
++      return addInfo(get(add.getLhs()), get(add.getRhs()));
++    if (auto sub = dyn_cast<arith::SubIOp>(op)) {
++      if (!depends(sub.getRhs())) {
++        Info r = get(sub.getLhs());
++        r.hasOffset = true;
++        return r;
++      }
++      return unionOf({get(sub.getLhs()), get(sub.getRhs())});
++    }
++    if (auto m = dyn_cast<arith::MulIOp>(op)) {
++      if (!depends(m.getRhs()))
++        return scaleInfo(get(m.getLhs()), factor(m.getRhs()));
++      if (!depends(m.getLhs()))
++        return scaleInfo(get(m.getRhs()), factor(m.getLhs()));
++      return unionOf({get(m.getLhs()), get(m.getRhs())});
++    }
++    if (isa<arith::DivSIOp, arith::DivUIOp, arith::RemSIOp, arith::RemUIOp>(
++            op)) {
++      Info x = get(op->getOperand(0));
++      auto d = divisor(op->getOperand(1));
++      if (!d)
++        return unionOf({x, get(op->getOperand(1))});
++      if (isa<arith::DivSIOp, arith::DivUIOp>(op))
++        return divInfo(x, d->first, d->second);
++      return remInfo(x, d->first, d->second);
++    }
++    if (op->getNumResults() == 1 && op->getNumRegions() == 0 &&
++        !isa<tt::LoadOp>(op) && isMemoryEffectFree(op)) {
++      SmallVector<Info, 4> infos;
++      for (Value o : op->getOperands())
++        infos.push_back(get(o));
++      return unionOf(infos);
++    }
++    return Info::makeOpaque();
++  }
++
++  DenseMap<Value, View> roots;
++  DenseMap<Value, bool> depMemo;
++  DenseMap<Value, Info> infoMemo;
++};
++
++//===----------------------------------------------------------------------===//
++// Printing helpers for remarks.
++//===----------------------------------------------------------------------===//
++
++static std::string nameOf(Value v) {
++  if (auto np = v.getDefiningOp<tt::GetNumProgramsOp>())
++    return std::string("num_programs_") + "xyz"[np.getAxisAsInt()];
++  Location loc = v.getLoc();
++  for (int i = 0; i < 4; ++i) {
++    if (auto n = dyn_cast<NameLoc>(loc))
++      return n.getName().str();
++    if (auto c = dyn_cast<CallSiteLoc>(loc))
++      if (auto n = dyn_cast<NameLoc>(c.getCaller())) // e.g. num_pid_n = tl.cdiv(...)
++        return n.getName().str();
++    if (auto f = dyn_cast<FusedLoc>(loc)) {
++      if (f.getLocations().empty())
++        break;
++      loc = f.getLocations().front();
++    } else if (auto c = dyn_cast<CallSiteLoc>(loc)) {
++      loc = c.getCallee();
++    } else {
++      break;
++    }
++  }
++  if (auto arg = dyn_cast<BlockArgument>(v))
++    return "arg" + std::to_string(arg.getArgNumber());
++  return v.getDefiningOp()->getName().getStringRef().str();
++}
++
++static std::string str(const Prod &p) {
++  if (p.inf)
++    return "inf";
++  std::string s;
++  if (p.coef != 1 || p.leaves.empty())
++    s = std::to_string(p.coef);
++  SmallVector<std::string, 4> names;
++  for (Value l : p.leaves)
++    names.push_back(nameOf(l));
++  llvm::sort(names); // deterministic output
++  for (const std::string &n : names)
++    s += (s.empty() ? "" : "*") + n;
++  return s;
++}
++
++//===----------------------------------------------------------------------===//
++// The pass.
++//===----------------------------------------------------------------------===//
++
++struct LoadInfo {
++  Operation *op;
++  int64_t bytes;
++  unsigned depth = 0; // number of enclosing loops
++  bool opaque = false;
++  bool approx = false;
++  SmallVector<View, 2> uses;
++  SmallVector<unsigned> dropped; // digits not used
++};
++
++static int64_t loadBytes(Operation *op) {
++  Type t = op->getResult(0).getType();
++  if (auto rt = dyn_cast<RankedTensorType>(t))
++    return rt.getNumElements() *
++           std::max<int64_t>(1, rt.getElementTypeBitWidth() / 8);
++  if (!t.isIntOrFloat())
++    return 8; // pointer
++  return std::max<unsigned>(1, t.getIntOrFloatBitWidth() / 8);
++}
++
++class XCDPlacement {
++public:
++  XCDPlacement(tt::FuncOp func, int numXCDs, StringRef mode)
++      : func(func), numXCDs(numXCDs), mode(mode) {}
++
++  void run() {
++    std::string decision = decide();
++    func->setAttr("amdgpu.xcd_placement",
++                  StringAttr::get(func.getContext(), decision));
++    func.emitRemark() << "xcd-placement: " << decision;
++  }
++
++private:
++  // Returns a human-readable decision and rewrites the function if chosen.
++  std::string decide() {
++    if (mode == "off")
++      return "off";
++    if (numXCDs <= 1)
++      return "keep: single XCD";
++
++    // Collect program_id / num_programs per axis and check legality.
++    SmallVector<tt::GetProgramIdOp> pids[3];
++    SmallVector<tt::GetNumProgramsOp> nps[3];
++    std::string illegal;
++    func.walk([&](Operation *op) {
++      if (auto p = dyn_cast<tt::GetProgramIdOp>(op)) {
++        pids[p.getAxisAsInt()].push_back(p);
++      } else if (isa<tt::AtomicCASOp>(op)) {
++        illegal = "compare-and-swap (programs may wait on each other)";
++      } else if (isa<tt::AtomicRMWOp>(op) && !op->use_empty()) {
++        illegal = "atomic whose result is used (programs may wait on each "
++                  "other)";
++      } else if (isa<scf::WhileOp>(op)) {
++        illegal = "while loop (possible spin-wait)";
++      } else if (isa<tt::CallOp>(op)) {
++        illegal = "call to a non-inlined function";
++      } else if (auto np = dyn_cast<tt::GetNumProgramsOp>(op)) {
++        nps[np.getAxisAsInt()].push_back(np);
++        if (feedsLoopBounds(np.getResult()))
++          illegal = "persistent kernel (num_programs in loop bounds)";
++      }
++    });
++    if (pids[0].empty() && pids[1].empty() && pids[2].empty())
++      return "keep: no program_id";
++    if (!illegal.empty())
++      return "skip: " + illegal;
++
++    // One program_id op per axis at the function entry. A kernel that uses only
++    // axis 0 is treated as a 1-D grid; otherwise the grid is linearized x
++    // fastest, l = x + y*nx + z*nx*ny, which is the hardware dispatch order.
++    multi = !pids[1].empty() || !pids[2].empty() || !nps[1].empty() ||
++            !nps[2].empty();
++    Block *entry = &func.getBody().front();
++    OpBuilder b(func.getContext());
++    b.setInsertionPointToStart(entry);
++    Location loc = func.getLoc();
++    SmallVector<Operation *> head;
++    for (int a = 0; a < 3; ++a) {
++      pidAx[a] = nullptr;
++      if (!pids[a].empty()) {
++        tt::GetProgramIdOp first = pids[a].front();
++        for (auto p : llvm::drop_begin(pids[a])) {
++          p.getResult().replaceAllUsesWith(first.getResult());
++          p.erase();
++        }
++        pidAx[a] = first.getResult();
++        head.push_back(first);
++      } else if (multi) {
++        auto p = tt::GetProgramIdOp::create(b, loc, a);
++        pidAx[a] = p.getResult();
++        head.push_back(p);
++      }
++    }
++    if (multi)
++      for (int a = 0; a < 3; ++a) {
++        auto np = tt::GetNumProgramsOp::create(b, loc, a);
++        for (auto old : nps[a]) {
++          old.getResult().replaceAllUsesWith(np.getResult());
++          old.erase();
++        }
++        npAx[a] = np.getResult();
++        head.push_back(np);
++      }
++    for (Operation *op : llvm::reverse(head))
++      op->moveBefore(&entry->front());
++    headLast = head.back();
++
++    if (mode == "force" || mode == "placebo") {
++      // placebo: the same code, but the original id is selected at run time
++      // (N == INT32_MAX never holds), to separate the effect of the added code
++      // from that of the placement.
++      rewrite({}, {});
++      return std::string("remap: forced, contiguous chunks, X=") +
++             std::to_string(numXCDs) + (multi ? ", grid linearized" : "");
++    }
++
++    DenseMap<Value, View> roots;
++    if (!multi) {
++      roots[pidAx[0]] = View{Prod(), Prod::infinity()};
++    } else {
++      // Axis a is the digit [prod of the used axes below a, ... above). An axis
++      // the kernel does not read is taken to have size 1, since otherwise its
++      // programs would duplicate work; the rewrite still uses the real sizes.
++      bool used[3] = {!pids[0].empty(), !pids[1].empty(), !pids[2].empty()};
++      Prod lo;
++      for (int a = 0; a < 3; ++a) {
++        if (!used[a])
++          continue;
++        Prod size;
++        size.leaves.push_back(npAx[a]);
++        bool above = (a < 1 && used[1]) || (a < 2 && used[2]);
++        roots[pidAx[a]] = View{lo, above ? mul(lo, size) : Prod::infinity()};
++        lo = mul(lo, size);
++      }
++    }
++    PidAnalysis pa(std::move(roots));
++    SmallVector<LoadInfo, 8> loads;
++    func.walk([&](Operation *op) {
++      if (!isa<tt::LoadOp, tt::DescriptorLoadOp>(op))
++        return;
++      LoadInfo li;
++      li.op = op;
++      li.bytes = loadBytes(op);
++      for (Operation *p = op->getParentOp(); p && p != func.getOperation();
++           p = p->getParentOp())
++        if (isa<scf::ForOp, scf::WhileOp>(p))
++          ++li.depth;
++      SmallVector<Value> roots;
++      if (auto l = dyn_cast<tt::LoadOp>(op))
++        roots.push_back(l.getPtr());
++      else
++        roots.append(op->operand_begin(), op->operand_end());
++      collectUses(pa, roots, li);
++      loads.push_back(li);
++    });
++
++    // The digit chain: all boundaries, totally ordered.
++    SmallVector<Prod, 8> chain = {Prod(), Prod::infinity()};
++    auto insert = [&](const Prod &p) -> bool {
++      for (size_t i = 0; i < chain.size(); ++i) {
++        int c = compare(p, chain[i]);
++        if (c == 0)
++          return true;
++        if (c == 2)
++          return false;
++        if (c == -1) {
++          chain.insert(chain.begin() + i, p);
++          return true;
++        }
++      }
++      return false;
++    };
++    for (LoadInfo &li : loads)
++      for (const View &v : li.uses)
++        if (!insert(v.lo) || !insert(v.hi))
++          return "keep: cannot order the digits of program_id";
++    // Check total order of the chain (insertion compares against prefixes).
++    for (size_t i = 0; i + 1 < chain.size(); ++i)
++      if (compare(chain[i], chain[i + 1]) != -1)
++        return "keep: cannot order the digits of program_id";
++    unsigned numDigits = chain.size() - 1;
++
++    auto covers = [&](const View &v, unsigned j) {
++      int a = compare(v.lo, chain[j]);
++      int b = compare(chain[j + 1], v.hi);
++      return (a == -1 || a == 0) && (b == -1 || b == 0);
++    };
++    std::string report;
++    llvm::raw_string_ostream os(report);
++    os << "digits [";
++    for (unsigned j = 0; j < numDigits; ++j)
++      os << (j ? ", " : "") << "d" << j << ":" << str(chain[j]);
++    os << "]";
++
++    // Only the loads of the innermost loops decide: they carry the traffic
++    // (e.g. K/V tiles vs. the query vector loaded once in decode attention).
++    unsigned maxDepth = 0;
++    for (LoadInfo &li : loads)
++      maxDepth = std::max(maxDepth, li.depth);
++    SmallVector<LoadInfo *> shared;
++    for (LoadInfo &li : loads) {
++      if (!li.opaque)
++        for (unsigned j = 0; j < numDigits; ++j)
++          if (!llvm::any_of(li.uses, [&](const View &v) { return covers(v, j); }))
++            li.dropped.push_back(j);
++      std::string msg;
++      llvm::raw_string_ostream ls(msg);
++      ls << "xcd-placement: load of " << li.bytes << " B ";
++      if (li.opaque)
++        ls << "has an address that depends on program_id in an unknown way";
++      else if (li.dropped.empty())
++        ls << "is private to each program";
++      else {
++        ls << "is shared by programs that differ in digits {";
++        for (unsigned k = 0; k < li.dropped.size(); ++k)
++          ls << (k ? "," : "") << "d" << li.dropped[k];
++        ls << "}";
++      }
++      if (li.approx)
++        ls << " (approximate)";
++      bool hot = li.depth == maxDepth;
++      if (!hot)
++        ls << "; outside the innermost loops, not used for the decision";
++      li.op->emitRemark() << msg;
++      if (hot && !li.opaque && !li.dropped.empty())
++        shared.push_back(&li);
++    }
++    if (shared.empty())
++      return std::string("keep: no shared load") +
++             (maxDepth ? " in the innermost loops; " : "; ") + report;
++
++    // Reorder only if no shared load already has consecutive sharers (digit 0
++    // dropped); then move the digits dropped by the heaviest shared load to the
++    // fastest positions. The top digit (unbounded) is never moved.
++    SmallVector<unsigned> moved;
++    // mode=reorder forces the reordering (to measure the alternative).
++    bool consecutive = mode != "reorder" && llvm::any_of(shared, [](LoadInfo *li) {
++      return llvm::is_contained(li->dropped, 0u);
++    });
++    if (!consecutive) {
++      LoadInfo *heaviest = *llvm::max_element(
++          shared, [](LoadInfo *a, LoadInfo *b) { return a->bytes < b->bytes; });
++      for (unsigned j : heaviest->dropped)
++        if (j + 1 < numDigits)
++          moved.push_back(j);
++    }
++
++    // When the sharers of a shared load are already consecutive in a run of r0
++    // programs (r0 = the size of digit 0), round-robin dispatch already puts
++    // about r0/X of them on each XCD, and chunking lowers the miss fraction of
++    // that load by only about (X-1)/r0. Remap only if that is at least 1/10,
++    // i.e. r0 <= 10 (X-1); r0 may be a run-time value (checked in the kernel).
++    // The threshold comes from the GEMM and attention sweeps.
++    guardR0.reset();
++    int64_t limit = 10 * (numXCDs - 1);
++    if (consecutive && mode == "auto") {
++      const Prod &r0 = chain[1];
++      if (!r0.inf && r0.leaves.empty()) {
++        if (r0.coef > limit)
++          return "keep: sharers already consecutive over " + str(r0) +
++                 " programs (> " + std::to_string(limit) + "); " + report;
++      } else if (!r0.inf) {
++        guardR0 = r0;
++      }
++    }
++
++    std::string how = "contiguous chunks";
++    if (!moved.empty()) {
++      if (!rewrite(chain, moved)) {
++        moved.clear();
++        how += " (digit reordering dropped: digit sizes not available at "
++               "entry)";
++        rewrite({}, {});
++      } else {
++        how += ", digits {";
++        for (unsigned k = 0; k < moved.size(); ++k)
++          how += (k ? "," : "") + ("d" + std::to_string(moved[k]));
++        how += "} moved to the fastest positions";
++      }
++    } else {
++      rewrite({}, {});
++    }
++    if (guardR0)
++      how += ", only if " + str(*guardR0) + " <= " + std::to_string(limit);
++    if (multi)
++      how += ", grid linearized";
++    if (mode == "analyze")
++      how += " (analyze only, not applied)";
++    return "remap: " + how + ", X=" + std::to_string(numXCDs) + "; " + report;
++  }
++
++  static bool feedsLoopBounds(Value v) {
++    SmallVector<Value> work = {v};
++    DenseSet<Value> seen;
++    while (!work.empty()) {
++      Value x = work.pop_back_val();
++      if (!seen.insert(x).second)
++        continue;
++      for (OpOperand &use : x.getUses()) {
++        Operation *user = use.getOwner();
++        if (auto forOp = dyn_cast<scf::ForOp>(user)) {
++          if (use.get() == forOp.getLowerBound() ||
++              use.get() == forOp.getUpperBound() ||
++              use.get() == forOp.getStep())
++            return true;
++          continue;
++        }
++        if (user->getNumRegions() == 0)
++          for (Value r : user->getResults())
++            work.push_back(r);
++      }
++    }
++    return false;
++  }
++
++  // Walk the address computation of a load down to scalar integers.
++  static void collectUses(PidAnalysis &pa, ArrayRef<Value> roots,
++                          LoadInfo &li) {
++    SmallVector<Value> work(roots.begin(), roots.end());
++    DenseSet<Value> seen;
++    while (!work.empty()) {
++      Value v = work.pop_back_val();
++      if (!seen.insert(v).second || !pa.depends(v))
++        continue;
++      if (v.getType().isIntOrIndex()) {
++        Info i = pa.get(v);
++        li.opaque |= i.opaque;
++        li.approx |= i.approx;
++        li.uses.append(i.uses.begin(), i.uses.end());
++        continue;
++      }
++      if (auto arg = dyn_cast<BlockArgument>(v)) {
++        if (auto forOp = dyn_cast<scf::ForOp>(arg.getOwner()->getParentOp())) {
++          if (arg != forOp.getInductionVar()) {
++            unsigned idx = arg.getArgNumber() - 1;
++            auto yield = cast<scf::YieldOp>(forOp.getBody()->getTerminator());
++            work.push_back(forOp.getInitArgs()[idx]);
++            work.push_back(yield.getOperand(idx));
++            continue;
++          }
++        }
++        li.opaque = true;
++        continue;
++      }
++      Operation *op = v.getDefiningOp();
++      if (isa<tt::LoadOp>(op) || op->getNumRegions() > 0) {
++        li.opaque = true; // indirect address or value from a region
++        continue;
++      }
++      work.append(op->operand_begin(), op->operand_end());
++    }
++  }
++
++  // Move the pure computation of v (in the entry block) before `pos`'s
++  // successor. Returns false if v is not available at function entry.
++  bool hoist(Value v, Operation *&pos, DenseSet<Operation *> &moved) {
++    if (auto arg = dyn_cast<BlockArgument>(v))
++      return arg.getOwner() == &func.getBody().front();
++    Operation *def = v.getDefiningOp();
++    Block *entry = &func.getBody().front();
++    if (moved.contains(def))
++      return true;
++    if (def->getBlock() == entry && (def == pos || def->isBeforeInBlock(pos)))
++      return true;
++    BackwardSliceOptions opts;
++    opts.omitBlockArguments = true;
++    opts.filter = [&](Operation *o) { return o->getBlock() == entry; };
++    SetVector<Operation *> slice;
++    (void)getBackwardSlice(def, &slice, opts);
++    slice.insert(def);
++    for (Operation *o : slice) {
++      if (o->getBlock() != entry || o->getNumRegions() > 0 ||
++          !isMemoryEffectFree(o) || isa<tt::GetProgramIdOp>(o))
++        return false;
++      for (Value operand : o->getOperands()) {
++        if (auto a = dyn_cast<BlockArgument>(operand)) {
++          if (a.getOwner() != entry)
++            return false;
++        } else if (!slice.contains(operand.getDefiningOp()) &&
++                   !moved.contains(operand.getDefiningOp())) {
++          return false;
++        }
++      }
++    }
++    for (Operation *o : slice) {
++      if (moved.contains(o))
++        continue;
++      o->moveAfter(pos);
++      pos = o;
++      moved.insert(o);
++    }
++    return true;
++  }
++
++  // Replace program_id with f(program_id). With an empty chain, f is the
++  // XCD-contiguous chunking; otherwise it is followed by the digit reordering.
++  // Returns false (and changes nothing) if the reordering is not possible.
++  bool rewrite(ArrayRef<Prod> chain, ArrayRef<unsigned> movedDigits) {
++    if (mode == "analyze")
++      return true;
++    Operation *pos = headLast;
++
++    // Make every leaf of the chain (and of the guard) available right after
++    // program_id. A guard whose value is not available at entry is dropped,
++    // which leaves the unguarded remap.
++    DenseSet<Operation *> hoisted;
++    for (const Prod &p : chain)
++      for (Value l : p.leaves)
++        if (!hoist(l, pos, hoisted))
++          return false;
++    if (guardR0)
++      for (Value l : guardR0->leaves)
++        if (!hoist(l, pos, hoisted)) {
++          guardR0.reset();
++          break;
++        }
++
++    Location loc = headLast->getLoc();
++    OpBuilder b(func.getContext());
++    b.setInsertionPointAfter(pos);
++    Type i32 = b.getI32Type();
++    SmallPtrSet<Operation *, 32> created;
++    auto track = [&](Value v) {
++      if (Operation *o = v.getDefiningOp())
++        created.insert(o);
++      return v;
++    };
++    auto cst = [&](int64_t c) {
++      return track(arith::ConstantIntOp::create(b, loc, c, 32));
++    };
++    auto toI32 = [&](Value v) -> Value {
++      Type t = v.getType();
++      if (t == i32)
++        return v;
++      if (t.isIndex())
++        return track(arith::IndexCastOp::create(b, loc, i32, v));
++      if (t.getIntOrFloatBitWidth() > 32)
++        return track(arith::TruncIOp::create(b, loc, i32, v));
++      return track(arith::ExtSIOp::create(b, loc, i32, v));
++    };
++    auto add = [&](Value x, Value y) {
++      return track(arith::AddIOp::create(b, loc, x, y));
++    };
++    auto sub = [&](Value x, Value y) {
++      return track(arith::SubIOp::create(b, loc, x, y));
++    };
++    auto mulv = [&](Value x, Value y) {
++      return track(arith::MulIOp::create(b, loc, x, y));
++    };
++    auto div = [&](Value x, Value y) {
++      return track(arith::DivUIOp::create(b, loc, x, y));
++    };
++    auto rem = [&](Value x, Value y) {
++      return track(arith::RemUIOp::create(b, loc, x, y));
++    };
++    auto maxv = [&](Value x, Value y) {
++      return track(arith::MaxUIOp::create(b, loc, x, y));
++    };
++    auto cmp = [&](arith::CmpIPredicate p, Value x, Value y) {
++      return track(arith::CmpIOp::create(b, loc, p, x, y));
++    };
++    auto sel = [&](Value c, Value x, Value y) {
++      return track(arith::SelectOp::create(b, loc, c, x, y));
++    };
++    auto mat = [&](const Prod &p) {
++      Value acc = cst(p.coef);
++      for (Value l : p.leaves)
++        acc = mulv(acc, toI32(l));
++      return acc;
++    };
++
++    Value one = cst(1);
++    Value h, n, nx, ny;
++    if (!multi) {
++      h = pidAx[0];
++      n = track(tt::GetNumProgramsOp::create(b, loc, 0));
++    } else {
++      nx = maxv(npAx[0], one);
++      ny = maxv(npAx[1], one);
++      Value nxy = mulv(nx, ny);
++      h = add(add(pidAx[0], mulv(pidAx[1], nx)), mulv(pidAx[2], nxy));
++      n = mulv(nxy, npAx[2]);
++    }
++
++    // XCD-contiguous chunking: XCD x gets logical programs starting at x*per;
++    // when N is not a multiple of X the first `tall` XCDs get per programs and
++    // the others per - 1.
++    Value x = cst(numXCDs);
++    Value per = div(add(n, cst(numXCDs - 1)), x);
++    Value tall0 = rem(n, x);
++    Value tall = sel(cmp(arith::CmpIPredicate::eq, tall0, cst(0)), x, tall0);
++    Value xcd = rem(h, x);
++    Value local = div(h, x);
++    Value inTall = add(mulv(xcd, per), local);
++    Value inShort = add(add(mulv(tall, per), mulv(sub(xcd, tall), sub(per, one))),
++                        local);
++    Value logical = sel(cmp(arith::CmpIPredicate::ult, xcd, tall), inTall,
++                        inShort);
++
++    Value result = logical;
++    if (!chain.empty()) {
++      // Digit reordering inside each full block of the top digit. Radices are
++      // r_j = B_{j+1} / B_j; the block size is prod(r_j). Decoding the logical
++      // id in the new digit order and re-encoding it in the original order with
++      // the same radices is a bijection of [0, prod r_j); it is applied only
++      // when prod r_j equals the top boundary and to full blocks.
++      unsigned top = chain.size() - 2; // index of the unbounded digit
++      SmallVector<Value> bound;
++      for (unsigned j = 0; j <= top; ++j)
++        bound.push_back(maxv(mat(chain[j]), one));
++      SmallVector<Value> rad, stride;
++      Value prodR = one;
++      for (unsigned j = 0; j < top; ++j) {
++        stride.push_back(prodR);
++        Value r = maxv(div(bound[j + 1], bound[j]), one);
++        rad.push_back(r);
++        prodR = mulv(prodR, r);
++      }
++      Value box = bound[top];
++      Value valid = cmp(arith::CmpIPredicate::eq, prodR, box);
++      Value full = mulv(div(n, prodR), prodR);
++      Value inFull = cmp(arith::CmpIPredicate::ult, logical, full);
++      Value q = div(logical, prodR);
++      Value w = rem(logical, prodR);
++      SmallVector<unsigned> order(movedDigits.begin(), movedDigits.end());
++      for (unsigned j = 0; j < top; ++j)
++        if (!llvm::is_contained(movedDigits, j))
++          order.push_back(j);
++      Value acc = mulv(q, prodR);
++      for (unsigned j : order) {
++        Value d = rem(w, rad[j]);
++        w = div(w, rad[j]);
++        acc = add(acc, mulv(d, stride[j]));
++      }
++      Value ok = track(arith::AndIOp::create(b, loc, valid, inFull));
++      result = sel(ok, acc, logical);
++    }
++
++    if (mode == "placebo")
++      result = sel(cmp(arith::CmpIPredicate::eq, n, cst(0x7fffffff)), result, h);
++    if (guardR0) {
++      Value r0 = mat(*guardR0);
++      Value ok = cmp(arith::CmpIPredicate::ule, r0, cst(10 * (numXCDs - 1)));
++      result = sel(ok, result, h);
++    }
++    auto notCreated = [&](OpOperand &use) {
++      return !created.contains(use.getOwner());
++    };
++    if (!multi) {
++      h.replaceUsesWithIf(result, notCreated);
++    } else {
++      Value outs[3] = {rem(result, nx), rem(div(result, nx), ny),
++                       div(result, mulv(nx, ny))};
++      for (int a = 0; a < 3; ++a)
++        if (pidAx[a])
++          pidAx[a].replaceUsesWithIf(outs[a], notCreated);
++    }
++    return true;
++  }
++
++  tt::FuncOp func;
++  int numXCDs;
++  std::string mode;
++  bool multi = false;      // grid uses more than axis 0
++  Value pidAx[3];          // program_id per axis (null if unused in 1-D)
++  Value npAx[3];           // num_programs per axis (multi only)
++  Operation *headLast = nullptr; // last of the id ops at the function entry
++  std::optional<Prod> guardR0;   // remap only if this run of sharers is short
++};
++
++struct TritonAMDGPUXCDPlacementPass
++    : impl::TritonAMDGPUXCDPlacementBase<TritonAMDGPUXCDPlacementPass> {
++  using Base::Base;
++
++  void runOnOperation() override {
++    getOperation().walk([&](tt::FuncOp func) {
++      if (func.isPublic() && !func.getBody().empty())
++        XCDPlacement(func, numXCDs.getValue(), mode.getValue()).run();
++    });
++  }
++};
++
++} // namespace
++} // namespace mlir
+diff --git a/third_party/amd/python/triton_amd.cc b/third_party/amd/python/triton_amd.cc
+index 719fd7ade..0313537bf 100644
+--- a/third_party/amd/python/triton_amd.cc
++++ b/third_party/amd/python/triton_amd.cc
+@@ -109,6 +109,9 @@ void init_triton_amd_passes_ttgpuir(py::module_ &m) {
+     pm.addNestedPass<mlir::triton::FuncOp>(
+         mlir::createTritonAMDGPUCanonicalizePointers());
+   });
++  ADD_PASS_OPTION_WRAPPER_2("add_xcd_placement",
++                            mlir::createTritonAMDGPUXCDPlacement, int32_t,
++                            const std::string &);
+   m.def("add_move_up_prologue_loads", [](mlir::PassManager &pm) {
+     pm.addNestedPass<mlir::triton::FuncOp>(
+         mlir::createTritonAMDGPUMoveUpPrologueLoads());

@@ -1,0 +1,12 @@
+GEMM geomean pass: 1.033, min 1.005
+GEMM geomean hand: 1.037, min 1.007
+GEMM geomean hand8: 0.992, min 0.980
+decode geomean head/inner/auto: 1.269
+decode geomean head/inner/force: 1.269
+decode geomean head/inner/off: 0.807
+decode geomean head/vllm/auto: 1.245
+decode geomean head/vllm/force: 1.136
+decode geomean head/vllm/off: 1.000
+decode geomean head/vllm/placebo: 0.999
+decode geomean head/xcd/off: 1.270
+decode geomean packed/-/off: 1.276

@@ -1,0 +1,7 @@
+workload	hand	hand8	pass	placebo	reorder	stock	best_base
+gqa_kv_proj	0.786(1.04x)	0.826(0.99x)	0.796(1.02x)	0.817(1.00x)	0.788(1.04x)	0.816(1.00x)	0.816
+small_n	0.268(1.05x)	0.281(1.01x)	0.270(1.05x)	0.283(1.00x)	0.271(1.04x)	0.283(1.00x)	0.283
+square4k	0.425(1.02x)	0.436(0.99x)	0.424(1.02x)	0.429(1.01x)	0.438(0.99x)	0.433(1.00x)	0.433
+square8k	2.832(1.01x)	2.845(1.00x)	2.830(1.01x)	2.835(1.01x)	2.922(0.98x)	2.852(1.00x)	2.852
+geomean speedup vs best base: hand=1.029 hand8=0.997 pass=1.025 placebo=1.003 reorder=1.010 stock=1.000
+incorrect or failed configs: 0

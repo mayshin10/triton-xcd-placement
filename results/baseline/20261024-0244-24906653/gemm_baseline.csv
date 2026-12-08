@@ -1,0 +1,21 @@
+device,gcn_arch,num_xcd,cu_count,shape,M,N,K,dtype,impl,block,num_warps,num_stages,lds_bytes,ok,max_abs_err,ms_median,ms_std,tflops,compile_s,n_regs,n_spills,error
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,small_n,32768,256,4096,fp16,torch.matmul,,,,,True,0.0,0.20382900536060333,0.02101134423520488,337.1427761933351,,,,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,small_n,32768,256,4096,fp16,triton,128x128x64,8,1,16384,True,0.001953125,0.32913801074028015,0.0005316037599981007,208.78620667798202,5.48,100,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,small_n,32768,256,4096,fp16,triton,128x128x64,8,2,32768,True,0.001953125,0.2824679911136627,0.0006133612370033545,243.28235020564813,0.23,128,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,small_n,32768,256,4096,fp16,triton,128x128x64,8,3,65536,True,0.001953125,0.31171199679374695,0.0006445307850314146,220.4582353032443,0.24,120,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,small_n,32768,256,4096,fp16,triton,128x128x64,8,4,,False,,,,,,,,"OutOfResources: out of resource: shared memory, Required: 98304, Hardware limit: 65536. Reducing block sizes or `num_stages` may help."
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,gqa_kv_proj,32768,1024,4096,fp16,torch.matmul,,,,,True,0.0,0.6151510179042816,0.000511936715215867,446.8462197794354,,,,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,gqa_kv_proj,32768,1024,4096,fp16,triton,128x128x64,8,1,16384,True,0.0,0.8737820088863373,0.00046378504659458277,314.58407720518363,0.0,100,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,gqa_kv_proj,32768,1024,4096,fp16,triton,128x128x64,8,2,32768,True,0.0,0.8111079931259155,0.001462546291909992,338.89187293624445,0.0,128,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,gqa_kv_proj,32768,1024,4096,fp16,triton,128x128x64,8,3,65536,True,0.0,0.9173890054225922,0.028182049237384984,299.63069681370166,0.0,120,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,gqa_kv_proj,32768,1024,4096,fp16,triton,128x128x64,8,4,,False,,,,,,,,"OutOfResources: out of resource: shared memory, Required: 98304, Hardware limit: 65536. Reducing block sizes or `num_stages` may help."
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile128,8192,8192,8192,fp16,torch.matmul,,,,,True,0.0,2.6432409286499023,0.0065021860951346615,415.971020975981,,,,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile128,8192,8192,8192,fp16,triton,128x128x64,8,1,16384,True,0.001953125,3.4486600160598755,0.011139218537430273,318.8228537042633,0.0,100,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile128,8192,8192,8192,fp16,triton,128x128x64,8,2,32768,True,0.001953125,3.267827033996582,0.0023255946236442238,336.4656746937084,0.0,128,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile128,8192,8192,8192,fp16,triton,128x128x64,8,3,65536,True,0.001953125,3.77559494972229,0.008073362533587862,291.21546204443183,0.0,120,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile128,8192,8192,8192,fp16,triton,128x128x64,8,4,,False,,,,,,,,"OutOfResources: out of resource: shared memory, Required: 98304, Hardware limit: 65536. Reducing block sizes or `num_stages` may help."
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile256,8192,8192,8192,fp16,torch.matmul,,,,,True,0.0,2.6459455490112305,0.0039004040398696567,415.545825645157,,,,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile256,8192,8192,8192,fp16,triton,256x256x64,8,1,32768,True,0.00390625,3.4099220037460327,0.007575805363635428,322.4448027163411,0.26,242,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile256,8192,8192,8192,fp16,triton,256x256x64,8,2,65536,True,0.00390625,2.9073610305786133,0.011046601478912156,378.18200636650164,0.37,256,0,
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile256,8192,8192,8192,fp16,triton,256x256x64,8,3,,False,,,,,,,,"OutOfResources: out of resource: shared memory, Required: 131072, Hardware limit: 65536. Reducing block sizes or `num_stages` may help."
+AMD Radeon Graphics,gfx942:sramecc+:xnack-,6,228,square_tile256,8192,8192,8192,fp16,triton,256x256x64,8,4,,False,,,,,,,,"OutOfResources: out of resource: shared memory, Required: 196608, Hardware limit: 65536. Reducing block sizes or `num_stages` may help."

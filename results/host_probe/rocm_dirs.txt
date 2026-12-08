@@ -1,0 +1,2 @@
+/opt/rocm
+/opt/rocm-7.2.0

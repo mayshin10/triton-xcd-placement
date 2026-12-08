@@ -1,0 +1,134 @@
+[
+ {
+  "shape": "small_n",
+  "hit_A": -0.03167414665222168,
+  "pred_A": 0.0,
+  "hit_B": 0.9344053268432617,
+  "pred_B": 0.9756912241326503,
+  "hit_full": 0.4805709836828499,
+  "miss_sum_over_full": 0.9931189359382172,
+  "req_full_over_expected": 1.0635442733764648,
+  "ms_full": 0.242367,
+  "ms_pinB": 0.29657,
+  "ms_pinA": 0.194214,
+  "raw": {
+   "full": {
+    "TCC_HIT_sum": 4287489.0,
+    "TCC_MISS_sum": 4634167.0,
+    "TCC_REQ_sum": 8921656.0,
+    "ms": 0.242367
+   },
+   "pinA": {
+    "TCC_HIT_sum": 8201219.0,
+    "TCC_MISS_sum": 275124.0,
+    "TCC_REQ_sum": 8477432.0,
+    "ms": 0.194214
+   },
+   "pinB": {
+    "TCC_HIT_sum": 1532151.0,
+    "TCC_MISS_sum": 4327155.0,
+    "TCC_REQ_sum": 5859320.0,
+    "ms": 0.29657
+   }
+  }
+ },
+ {
+  "shape": "gqa_kv_proj",
+  "hit_A": 0.5464814305305481,
+  "pred_A": 0.625,
+  "hit_B": 0.7629730105400085,
+  "pred_B": 0.9258676650313362,
+  "hit_full": 0.6691416661600348,
+  "miss_sum_over_full": 0.9819392632399211,
+  "req_full_over_expected": 1.0627610683441162,
+  "ms_full": 0.894837,
+  "ms_pinB": 0.838712,
+  "ms_pinA": 0.676706,
+  "raw": {
+   "full": {
+    "TCC_HIT_sum": 23861822.0,
+    "TCC_MISS_sum": 11798522.0,
+    "TCC_REQ_sum": 35660344.0,
+    "ms": 0.894837
+   },
+   "pinA": {
+    "TCC_HIT_sum": 28885209.0,
+    "TCC_MISS_sum": 3976653.0,
+    "TCC_REQ_sum": 32862848.0,
+    "ms": 0.676706
+   },
+   "pinB": {
+    "TCC_HIT_sum": 16199950.0,
+    "TCC_MISS_sum": 7608779.0,
+    "TCC_REQ_sum": 23806016.0,
+    "ms": 0.838712
+   }
+  }
+ },
+ {
+  "shape": "square_tile128",
+  "hit_A": 0.8910536915063858,
+  "pred_A": 0.9531250000000002,
+  "hit_B": -0.014668285846710205,
+  "pred_B": 0.4659830729166667,
+  "hit_full": 0.45257043464973096,
+  "miss_sum_over_full": 0.9951021854861682,
+  "req_full_over_expected": 1.031315267086029,
+  "ms_full": 3.379244,
+  "ms_pinB": 2.894108,
+  "ms_pinA": 3.225811,
+  "raw": {
+   "full": {
+    "TCC_HIT_sum": 62645158.0,
+    "TCC_MISS_sum": 75775634.0,
+    "TCC_REQ_sum": 138420792.0,
+    "ms": 3.379244
+   },
+   "pinA": {
+    "TCC_HIT_sum": 58346886.0,
+    "TCC_MISS_sum": 68093236.0,
+    "TCC_REQ_sum": 126439568.0,
+    "ms": 3.225811
+   },
+   "pinB": {
+    "TCC_HIT_sum": 83926833.0,
+    "TCC_MISS_sum": 7311263.0,
+    "TCC_REQ_sum": 91238096.0,
+    "ms": 2.894108
+   }
+  }
+ },
+ {
+  "shape": "square_tile256",
+  "hit_A": 0.8239329755306244,
+  "pred_A": 0.8835127220869406,
+  "hit_B": 0.16239383816719055,
+  "pred_B": 0.25390625,
+  "hit_full": 0.5126209683389763,
+  "miss_sum_over_full": 0.9785269535288112,
+  "req_full_over_expected": 1.0627431869506836,
+  "ms_full": 2.969582,
+  "ms_pinB": 2.742398,
+  "ms_pinA": 2.708587,
+  "raw": {
+   "full": {
+    "TCC_HIT_sum": 36559865.0,
+    "TCC_MISS_sum": 34759623.0,
+    "TCC_REQ_sum": 71319488.0,
+    "ms": 2.969582
+   },
+   "pinA": {
+    "TCC_HIT_sum": 43214209.0,
+    "TCC_MISS_sum": 28105399.0,
+    "TCC_REQ_sum": 71319608.0,
+    "ms": 2.708587
+   },
+   "pinB": {
+    "TCC_HIT_sum": 40474445.0,
+    "TCC_MISS_sum": 5907829.0,
+    "TCC_REQ_sum": 46382772.0,
+    "ms": 2.742398
+   }
+  }
+ }
+]

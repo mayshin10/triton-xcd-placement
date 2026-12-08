@@ -1,0 +1,15 @@
+{
+  "name": "AMD Radeon Graphics",
+  "gcn_arch": "gfx942:sramecc+:xnack-",
+  "torch_cu_count": 228,
+  "total_memory_bytes": 101117935616,
+  "l2_cache_bytes": 4194304,
+  "hip_visible_devices": "0",
+  "kfd_node": "/sys/class/kfd/kfd/topology/nodes/4",
+  "num_xcd": 6,
+  "cu_count": 228,
+  "lds_bytes_per_cu": 65536,
+  "max_engine_clk_mhz": 2100,
+  "kfd_location_id": 256,
+  "cu_per_xcd": 38
+}

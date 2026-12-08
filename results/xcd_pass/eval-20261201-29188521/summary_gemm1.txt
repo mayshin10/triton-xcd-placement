@@ -1,0 +1,7 @@
+workload	hand	hand8	pass	reorder	stock	best_base
+decode_ffn	0.371(1.13x)	0.422(0.99x)	0.372(1.13x)	0.371(1.13x)	0.420(1.00x)	0.420
+tall_m	1.426(1.02x)	1.464(0.99x)	1.423(1.02x)	1.446(1.00x)	1.452(1.00x)	1.452
+wide_mn	5.317(1.01x)	5.478(0.98x)	5.306(1.02x)	5.554(0.97x)	5.391(1.00x)	5.391
+wide_n	4.677(1.01x)	4.834(0.98x)	4.689(1.01x)	5.288(0.90x)	4.743(1.00x)	4.743
+geomean speedup vs best base: hand=1.043 hand8=0.988 pass=1.043 reorder=0.997 stock=1.000
+incorrect or failed configs: 0

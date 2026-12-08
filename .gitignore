@@ -1,0 +1,12 @@
+/triton/
+*.sif
+__pycache__/
+logs/slurm/*.out
+.rocprofv3/
+final/*.aux
+final/*.log
+final/*.out
+final/*.fls
+final/*.fdb_latexmk
+final/*.bbl
+final/*.blg

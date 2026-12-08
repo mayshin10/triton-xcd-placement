@@ -1,0 +1,26 @@
+{
+  "device": {
+    "name": "AMD Radeon Graphics",
+    "gcn_arch": "gfx942:sramecc+:xnack-",
+    "torch_cu_count": 228,
+    "total_memory_bytes": 101117935616,
+    "l2_cache_bytes": 4194304,
+    "hip_visible_devices": "0",
+    "kfd_node": "/sys/class/kfd/kfd/topology/nodes/4",
+    "num_xcd": 6,
+    "cu_count": 228,
+    "lds_bytes_per_cu": 65536,
+    "max_engine_clk_mhz": 2100,
+    "kfd_location_id": 256,
+    "cu_per_xcd": 38
+  },
+  "versions": {
+    "torch": "2.10.0+rocm7.2.4.git3d3aa833",
+    "hip": "7.2.53211",
+    "triton": "3.9.0",
+    "triton_file": "/home/myshin/compiler/triton/python/triton/__init__.py",
+    "triton_commit": "1d503a35275625d2c236605a42855bfd81267047",
+    "image_tag": "rocm7.2.4_ubuntu24.04_py3.12_pytorch_release_2.10.0",
+    "host_rocm": "7.2.0"
+  }
+}

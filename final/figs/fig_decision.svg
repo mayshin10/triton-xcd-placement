@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 206" font-family="Linux Biolinum O, Linux Biolinum, Helvetica, Arial, sans-serif" fill="#000">
+<rect width="1000" height="206" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs>
+<text x="2" y="44.0" font-size="13" font-style="italic">kernel</text>
+<line x1="2" y1="50.0" x2="45" y2="50.0" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<rect x="46" y="26" width="136" height="48" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="182" y="20" font-size="12" text-anchor="end" fill="#555">§3.6</text>
+<text x="50" y="20" font-size="12" fill="#555">Q1</text>
+<text x="114.0" y="46.5" font-size="15" text-anchor="middle">programs may wait</text>
+<text x="114.0" y="63.5" font-size="15" text-anchor="middle">on each other?</text>
+<line x1="114.0" y1="74" x2="114.0" y2="111" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="119.0" y="98.0" font-size="13" font-style="italic">yes</text>
+<rect x="46.0" y="112" width="136" height="30" rx="15.0" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="114.0" y="132.0" font-size="15" text-anchor="middle" font-weight="400">skip</text>
+<text x="114.0" y="160" font-size="13" font-style="italic" text-anchor="middle" fill="#333">spin lock,</text>
+<text x="114.0" y="175" font-size="13" font-style="italic" text-anchor="middle" fill="#333">persistent kernel</text>
+<line x1="182" y1="50.0" x2="207" y2="50.0" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="195.0" y="45.0" font-size="13" font-style="italic" text-anchor="middle">no</text>
+<rect x="208" y="26" width="136" height="48" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="344" y="20" font-size="12" text-anchor="end" fill="#555">§3.1</text>
+<text x="212" y="20" font-size="12" fill="#555">Q2</text>
+<text x="276.0" y="46.5" font-size="15" text-anchor="middle">digit boundaries</text>
+<text x="276.0" y="63.5" font-size="15" text-anchor="middle">orderable?</text>
+<line x1="276.0" y1="74" x2="276.0" y2="111" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="281.0" y="98.0" font-size="13" font-style="italic">no</text>
+<rect x="208.0" y="112" width="136" height="30" rx="15.0" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="276.0" y="132.0" font-size="15" text-anchor="middle" font-weight="400">keep</text>
+<text x="276.0" y="160" font-size="13" font-style="italic" text-anchor="middle" fill="#333">(none observed)</text>
+<line x1="344" y1="50.0" x2="369" y2="50.0" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="357.0" y="45.0" font-size="13" font-style="italic" text-anchor="middle">yes</text>
+<rect x="370" y="26" width="136" height="48" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="506" y="20" font-size="12" text-anchor="end" fill="#555">§3.2</text>
+<text x="374" y="20" font-size="12" fill="#555">Q3</text>
+<text x="438.0" y="46.5" font-size="15" text-anchor="middle">shared load in</text>
+<text x="438.0" y="63.5" font-size="15" text-anchor="middle">innermost loop?</text>
+<line x1="438.0" y1="74" x2="438.0" y2="111" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="443.0" y="98.0" font-size="13" font-style="italic">no</text>
+<rect x="370.0" y="112" width="136" height="30" rx="15.0" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="438.0" y="132.0" font-size="15" text-anchor="middle" font-weight="400">keep</text>
+<text x="438.0" y="160" font-size="13" font-style="italic" text-anchor="middle" fill="#333">head-packed decode,</text>
+<text x="438.0" y="175" font-size="13" font-style="italic" text-anchor="middle" fill="#333">element-wise, softmax</text>
+<line x1="506" y1="50.0" x2="531" y2="50.0" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="519.0" y="45.0" font-size="13" font-style="italic" text-anchor="middle">yes</text>
+<rect x="532" y="26" width="136" height="48" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="668" y="20" font-size="12" text-anchor="end" fill="#555">§3.3</text>
+<text x="536" y="20" font-size="12" fill="#555">Q4</text>
+<text x="600.0" y="46.5" font-size="15" text-anchor="middle">sharers already</text>
+<text x="600.0" y="63.5" font-size="15" text-anchor="middle">consecutive?</text>
+<line x1="600.0" y1="74" x2="600.0" y2="111" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="605.0" y="98.0" font-size="13" font-style="italic">no</text>
+<rect x="532.0" y="112" width="136" height="30" rx="15.0" fill="#d9d9d9" stroke="#000" stroke-width="1.1"/>
+<text x="600.0" y="132.0" font-size="15" text-anchor="middle" font-weight="700">reorder + chunks</text>
+<text x="600.0" y="160" font-size="13" font-style="italic" text-anchor="middle" fill="#333">decode, vLLM order</text>
+<line x1="668" y1="50.0" x2="693" y2="50.0" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="681.0" y="45.0" font-size="13" font-style="italic" text-anchor="middle">yes</text>
+<rect x="694" y="26" width="136" height="48" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="830" y="20" font-size="12" text-anchor="end" fill="#555">§3.4</text>
+<text x="698" y="20" font-size="12" fill="#555">Q5</text>
+<text x="762.0" y="55.0" font-size="15" text-anchor="middle">(X−1) / r<tspan font-size="10" baseline-shift="sub">0</tspan> ≥ 0.1 ?</text>
+<line x1="762.0" y1="74" x2="762.0" y2="111" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="767.0" y="98.0" font-size="13" font-style="italic">no</text>
+<rect x="694.0" y="112" width="136" height="30" rx="15.0" fill="#fff" stroke="#000" stroke-width="1.1"/>
+<text x="762.0" y="132.0" font-size="15" text-anchor="middle" font-weight="400">identity</text>
+<text x="762.0" y="160" font-size="13" font-style="italic" text-anchor="middle" fill="#333">prefill, r<tspan font-size="10" baseline-shift="sub">0</tspan> ≥ 64</text>
+<line x1="830" y1="50.0" x2="855" y2="50.0" stroke="#000" stroke-width="1.1" marker-end="url(#a)"/>
+<text x="843.0" y="45.0" font-size="13" font-style="italic" text-anchor="middle">yes</text>
+<rect x="856" y="35.0" width="136" height="30" rx="15.0" fill="#d9d9d9" stroke="#000" stroke-width="1.1"/>
+<text x="924.0" y="55.0" font-size="15" text-anchor="middle" font-weight="700">chunks</text>
+<text x="924.0" y="83.0" font-size="13" font-style="italic" text-anchor="middle" fill="#333">GEMM,</text>
+<text x="924.0" y="98.0" font-size="13" font-style="italic" text-anchor="middle" fill="#333">decode, head-inner order,</text>
+<text x="924.0" y="113.0" font-size="13" font-style="italic" text-anchor="middle" fill="#333">prefill, r<tspan font-size="10" baseline-shift="sub">0</tspan> ≤ 50</text>
+</svg>

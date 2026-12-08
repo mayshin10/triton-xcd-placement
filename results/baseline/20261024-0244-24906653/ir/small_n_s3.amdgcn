@@ -1,0 +1,1397 @@
+	.amdgcn_target "amdgpu9.42-amd-amdhsa-unknown-gfx942"
+	.amdhsa_code_object_version 5
+	.text
+	.globl	matmul_kernel                   ; -- Begin function matmul_kernel
+	.p2align	8
+	.type	matmul_kernel,@function
+matmul_kernel:                          ; @matmul_kernel
+.Lfunc_begin0:
+	.cfi_sections .debug_frame
+	.cfi_startproc
+; %bb.11:
+	.file	1 "/home/myshin/compiler/bench" "gemm_baseline.py"
+	.loc	1 36 0 prologue_end             ; gemm_baseline.py:36:0
+	s_load_dwordx2 s[2:3], s[0:1], 0x0
+	s_load_dwordx8 s[4:11], s[0:1], 0x8
+	s_load_dwordx4 s[12:15], s[0:1], 0x28
+	s_waitcnt lgkmcnt(0)
+	s_branch .LBB0_0
+	.loc	1 0 0 is_stmt 0                 ; :0:0
+.Ltmp0:
+	.p2align	8
+; %bb.12:
+.LBB0_0:
+	.cfi_escape 0x0f, 0x04, 0x30, 0x36, 0xe9, 0x02 ; CFA is 0 in private_wave aspace
+	.cfi_undefined 16
+.Ltmp1:
+	.file	2 "/home/myshin/compiler/triton/python/triton/language" "standard.py"
+	.loc	2 43 13 is_stmt 1               ; standard.py:43:13 @[ gemm_baseline.py:42:17 ]
+	s_add_i32 s0, s9, 0x7f
+	.loc	2 43 12 is_stmt 0               ; standard.py:43:12 @[ gemm_baseline.py:42:17 ]
+	s_ashr_i32 s1, s0, 31
+	s_lshr_b32 s1, s1, 25
+	s_add_i32 s0, s0, s1
+	s_ashr_i32 s0, s0, 7
+.Ltmp2:
+	.loc	1 43 24                         ; gemm_baseline.py:43:24
+	s_lshl_b32 s1, s0, 2
+	s_mov_b64 s[24:25], s[2:3]
+	.loc	1 44 16 is_stmt 1               ; gemm_baseline.py:44:16
+	s_abs_i32 s2, s1
+	v_cvt_f32_u32_e32 v1, s2
+	s_mov_b64 s[20:21], s[6:7]
+.Ltmp3:
+	.loc	2 43 13                         ; standard.py:43:13 @[ gemm_baseline.py:41:17 ]
+	s_add_i32 s3, s8, 0x7f
+.Ltmp4:
+	.loc	1 44 16                         ; gemm_baseline.py:44:16
+	s_sub_i32 s7, 0, s2
+	v_rcp_f32_e32 v1, v1
+.Ltmp5:
+	.loc	2 43 12                         ; standard.py:43:12 @[ gemm_baseline.py:41:17 ]
+	s_ashr_i32 s6, s3, 31
+	s_lshr_b32 s6, s6, 25
+	s_add_i32 s3, s3, s6
+.Ltmp6:
+	.loc	1 44 16                         ; gemm_baseline.py:44:16
+	v_mul_f32_e32 v1, 0x4f7ffffe, v1
+	v_cvt_u32_f32_e32 v1, v1
+	s_abs_i32 s6, s16
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_readfirstlane_b32 s17, v0
+	.loc	1 44 16                         ; gemm_baseline.py:44:16
+	s_xor_b32 s0, s16, s0
+	v_readfirstlane_b32 s14, v1
+	s_mul_i32 s7, s7, s14
+	s_mul_hi_u32 s7, s14, s7
+	s_add_i32 s14, s14, s7
+	s_mul_hi_u32 s7, s6, s14
+	s_mul_i32 s14, s7, s2
+	s_sub_i32 s6, s6, s14
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	s_and_b32 s28, s17, 0x1c0
+.Ltmp7:
+	.loc	2 43 12                         ; standard.py:43:12 @[ gemm_baseline.py:41:17 ]
+	s_ashr_i32 s3, s3, 7
+.Ltmp8:
+	.loc	1 44 16                         ; gemm_baseline.py:44:16
+	s_ashr_i32 s0, s0, 31
+	s_add_i32 s14, s7, 1
+	s_sub_i32 s15, s6, s2
+	s_cmp_ge_u32 s6, s2
+	s_cselect_b32 s7, s14, s7
+	s_cselect_b32 s6, s15, s6
+	s_add_i32 s14, s7, 1
+	s_cmp_ge_u32 s6, s2
+	s_cselect_b32 s2, s14, s7
+	s_xor_b32 s2, s2, s0
+	s_sub_i32 s0, s2, s0
+	.loc	1 45 19                         ; gemm_baseline.py:45:19
+	s_lshl_b32 s2, s0, 2
+	.loc	1 46 24                         ; gemm_baseline.py:46:24
+	s_sub_i32 s3, s3, s2
+	.loc	1 46 20 is_stmt 0               ; gemm_baseline.py:46:20
+	s_min_i32 s3, s3, 4
+	.loc	1 48 13 is_stmt 1               ; gemm_baseline.py:48:13
+	s_abs_i32 s6, s3
+	v_cvt_f32_u32_e32 v1, s6
+	s_sub_i32 s14, 0, s6
+	.loc	1 47 29                         ; gemm_baseline.py:47:29
+	s_mul_i32 s0, s0, s1
+	s_sub_i32 s0, s16, s0
+	.loc	1 48 13                         ; gemm_baseline.py:48:13
+	v_rcp_f32_e32 v1, v1
+	s_abs_i32 s7, s0
+	s_xor_b32 s1, s0, s3
+	s_ashr_i32 s1, s1, 31
+	v_mul_f32_e32 v1, 0x4f7ffffe, v1
+	v_cvt_u32_f32_e32 v1, v1
+	.loc	1 50 34                         ; gemm_baseline.py:50:34
+	v_and_b32_e32 v57, 15, v0
+	v_lshlrev_b32_e32 v5, 3, v57
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_mov_b32 s27, 0x27000
+	.loc	1 48 13                         ; gemm_baseline.py:48:13
+	v_readfirstlane_b32 s15, v1
+	s_mul_i32 s14, s14, s15
+	s_mul_hi_u32 s14, s15, s14
+	s_add_i32 s15, s15, s14
+	s_mul_hi_u32 s14, s7, s15
+	s_mul_i32 s15, s14, s6
+	s_sub_i32 s7, s7, s15
+	s_add_i32 s15, s14, 1
+	s_sub_i32 s16, s7, s6
+	s_cmp_ge_u32 s7, s6
+	s_cselect_b32 s14, s15, s14
+	s_cselect_b32 s7, s16, s7
+	s_add_i32 s15, s14, 1
+	s_cmp_ge_u32 s7, s6
+	s_cselect_b32 s6, s15, s14
+	s_xor_b32 s6, s6, s1
+	s_sub_i32 s1, s6, s1
+	.loc	1 47 28                         ; gemm_baseline.py:47:28
+	s_mul_i32 s3, s1, s3
+	s_sub_i32 s0, s0, s3
+	.loc	1 47 13 is_stmt 0               ; gemm_baseline.py:47:13
+	s_add_i32 s0, s0, s2
+	.loc	1 50 15 is_stmt 1               ; gemm_baseline.py:50:15
+	s_abs_i32 s2, s8
+	v_cvt_f32_u32_e32 v2, s2
+	.loc	1 50 34 is_stmt 0               ; gemm_baseline.py:50:34
+	v_and_b32_e32 v1, 63, v0
+	v_or_b32_e32 v58, s28, v1
+	.loc	1 50 16                         ; gemm_baseline.py:50:16
+	s_lshl_b32 s16, s0, 7
+	.loc	1 50 15                         ; gemm_baseline.py:50:15
+	v_rcp_f32_e32 v2, v2
+	.loc	1 50 34                         ; gemm_baseline.py:50:34
+	v_lshrrev_b32_e32 v3, 3, v58
+	.loc	1 50 15                         ; gemm_baseline.py:50:15
+	s_sub_i32 s3, 0, s2
+	.loc	1 50 16                         ; gemm_baseline.py:50:16
+	v_or_b32_e32 v3, s16, v3
+	.loc	1 50 15                         ; gemm_baseline.py:50:15
+	v_mul_f32_e32 v2, 0x4f7ffffe, v2
+	v_cvt_u32_f32_e32 v2, v2
+	s_bfe_i32 s0, s0, 0x10018
+	v_add_u32_e32 v3, s0, v3
+	v_xor_b32_e32 v4, s0, v3
+	v_mul_lo_u32 v6, s3, v2
+	v_mul_hi_u32 v6, v2, v6
+	v_add_u32_e32 v2, v2, v6
+	v_mul_hi_u32 v6, v4, v2
+	v_mul_lo_u32 v6, v6, s2
+	v_sub_u32_e32 v4, v4, v6
+	v_add_u32_e32 v3, 64, v3
+	v_subrev_u32_e32 v6, s2, v4
+	v_cmp_le_u32_e32 vcc, s2, v4
+	v_xor_b32_e32 v3, s0, v3
+	v_mul_hi_u32 v2, v3, v2
+	v_cndmask_b32_e32 v4, v4, v6, vcc
+	v_subrev_u32_e32 v6, s2, v4
+	v_cmp_le_u32_e32 vcc, s2, v4
+	v_mul_lo_u32 v2, v2, s2
+	v_sub_u32_e32 v2, v3, v2
+	v_cndmask_b32_e32 v4, v4, v6, vcc
+	v_xor_b32_e32 v4, s0, v4
+	v_subrev_u32_e32 v3, s2, v2
+	v_cmp_le_u32_e32 vcc, s2, v2
+	.loc	1 51 15 is_stmt 1               ; gemm_baseline.py:51:15
+	s_abs_i32 s3, s9
+	.loc	1 50 15                         ; gemm_baseline.py:50:15
+	v_subrev_u32_e32 v6, s0, v4
+	v_cndmask_b32_e32 v2, v2, v3, vcc
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_cvt_f32_u32_e32 v4, s3
+	.loc	1 50 15                         ; gemm_baseline.py:50:15
+	v_subrev_u32_e32 v3, s2, v2
+	v_cmp_le_u32_e32 vcc, s2, v2
+	.loc	1 51 16                         ; gemm_baseline.py:51:16
+	s_lshl_b32 s18, s1, 7
+	.loc	1 51 15 is_stmt 0               ; gemm_baseline.py:51:15
+	s_bfe_i32 s29, s1, 0x10018
+	.loc	1 50 15 is_stmt 1               ; gemm_baseline.py:50:15
+	v_cndmask_b32_e32 v2, v2, v3, vcc
+	v_xor_b32_e32 v2, s0, v2
+	v_subrev_u32_e32 v7, s0, v2
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_rcp_f32_e32 v2, v4
+	s_sub_i32 s0, 0, s3
+	.loc	1 51 16 is_stmt 0               ; gemm_baseline.py:51:16
+	v_or_b32_e32 v3, s18, v5
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_add_u32_e32 v3, s29, v3
+	v_mul_f32_e32 v2, 0x4f7ffffe, v2
+	v_cvt_u32_f32_e32 v2, v2
+	v_xor_b32_e32 v3, s29, v3
+	.loc	1 54 23 is_stmt 1               ; gemm_baseline.py:54:23
+	v_and_b32_e32 v40, 0x1f0, v58
+	s_mov_b32 s26, 0x7ffffffe
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_mul_lo_u32 v4, s0, v2
+	v_mul_hi_u32 v4, v2, v4
+	v_add_u32_e32 v2, v2, v4
+	v_mul_hi_u32 v2, v3, v2
+	v_mul_lo_u32 v2, v2, s3
+	v_sub_u32_e32 v2, v3, v2
+	v_subrev_u32_e32 v3, s3, v2
+	v_cmp_le_u32_e32 vcc, s3, v2
+	.loc	1 54 23                         ; gemm_baseline.py:54:23
+	v_lshrrev_b32_e32 v71, 3, v40
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	s_mov_b32 s6, s26
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_cndmask_b32_e32 v2, v2, v3, vcc
+	v_subrev_u32_e32 v3, s3, v2
+	v_cmp_le_u32_e32 vcc, s3, v2
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	s_mov_b32 s7, s27
+	s_mov_b32 s19, 0
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_cndmask_b32_e32 v2, v2, v3, vcc
+	v_xor_b32_e32 v4, s29, v2
+	.loc	1 53 54                         ; gemm_baseline.py:53:54
+	v_lshlrev_b32_e32 v2, 3, v0
+	v_and_b32_e32 v56, 56, v2
+	.loc	1 53 14 is_stmt 0               ; gemm_baseline.py:53:14
+	v_mad_u64_u32 v[2:3], s[0:1], v6, s11, v[56:57]
+	v_mad_u64_u32 v[6:7], s[0:1], v7, s11, v[56:57]
+.Ltmp9:
+	.loc	2 43 13 is_stmt 1               ; standard.py:43:13 @[ gemm_baseline.py:57:23 ]
+	s_add_i32 s11, s10, 63
+.Ltmp10:
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cmp_gt_i32 s11, 63
+	s_cselect_b64 s[14:15], -1, 0
+	.loc	1 58 34                         ; gemm_baseline.py:58:34
+	v_cmp_gt_i32_e32 vcc, s10, v56
+	.loc	1 58 13 is_stmt 0               ; gemm_baseline.py:58:13
+	v_lshlrev_b32_e32 v3, 1, v2
+	v_bfrev_b32_e32 v7, 1
+	.loc	1 57 5 is_stmt 1                ; gemm_baseline.py:57:5
+	s_and_b64 vcc, vcc, s[14:15]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_and_b32 s25, s25, 0xffff
+	v_cndmask_b32_e32 v17, v7, v3, vcc
+	v_lshlrev_b32_e32 v24, 1, v6
+	.loc	1 51 15                         ; gemm_baseline.py:51:15
+	v_subrev_u32_e32 v16, s29, v4
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_cndmask_b32_e32 v18, v7, v24, vcc
+	buffer_load_dwordx4 v[8:11], v17, s[24:27], 0 offen
+	buffer_load_dwordx4 v[12:15], v18, s[24:27], 0 offen
+	.loc	1 54 23                         ; gemm_baseline.py:54:23
+	v_or_b32_e32 v17, 1, v71
+	.loc	1 54 14 is_stmt 0               ; gemm_baseline.py:54:14
+	v_mad_u64_u32 v[32:33], s[0:1], v71, s12, v[16:17]
+	v_mad_u64_u32 v[34:35], s[0:1], v17, s12, v[16:17]
+	.loc	1 59 34 is_stmt 1               ; gemm_baseline.py:59:34
+	v_cmp_gt_i32_e32 vcc, s10, v71
+	.loc	1 59 13 is_stmt 0               ; gemm_baseline.py:59:13
+	s_and_b32 s5, s5, 0xffff
+	.loc	1 57 5 is_stmt 1                ; gemm_baseline.py:57:5
+	s_and_b64 vcc, s[14:15], vcc
+	.loc	1 62 19                         ; gemm_baseline.py:62:19
+	s_lshl_b32 s0, s12, 6
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_lshlrev_b32_e32 v16, 1, v32
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cmpk_gt_i32 s11, 0x7f
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_cndmask_b32_e32 v25, v7, v16, vcc
+	v_lshlrev_b32_e32 v16, 1, v34
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cselect_b64 s[2:3], -1, 0
+	.loc	1 58 52                         ; gemm_baseline.py:58:52
+	s_sub_i32 s1, s10, 64
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_cndmask_b32_e32 v26, v7, v16, vcc
+	.loc	1 58 34                         ; gemm_baseline.py:58:34
+	v_cmp_gt_i32_e32 vcc, s1, v56
+	.loc	1 58 13 is_stmt 0               ; gemm_baseline.py:58:13
+	v_add_u32_e32 v3, 0x80, v3
+	.loc	1 57 5 is_stmt 1                ; gemm_baseline.py:57:5
+	s_and_b64 vcc, s[2:3], vcc
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v24, 0x80, v24
+	v_cndmask_b32_e32 v3, v7, v3, vcc
+	v_cndmask_b32_e32 v33, v7, v24, vcc
+	.loc	1 59 34                         ; gemm_baseline.py:59:34
+	v_cmp_gt_i32_e32 vcc, s1, v71
+	.loc	1 59 13 is_stmt 0               ; gemm_baseline.py:59:13
+	buffer_load_dwordx4 v[16:19], v25, s[4:7], 0 offen
+	buffer_load_dwordx4 v[20:23], v26, s[4:7], 0 offen
+	.loc	1 58 13 is_stmt 1               ; gemm_baseline.py:58:13
+	s_nop 0
+	buffer_load_dwordx4 v[24:27], v3, s[24:27], 0 offen
+	buffer_load_dwordx4 v[28:31], v33, s[24:27], 0 offen
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_lshl_u32 v3, v32, s0, 1
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_and_b64 vcc, s[2:3], vcc
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_cndmask_b32_e32 v3, v7, v3, vcc
+	v_add_lshl_u32 v32, v34, s0, 1
+	v_cndmask_b32_e32 v7, v7, v32, vcc
+	buffer_load_dwordx4 v[32:35], v3, s[4:7], 0 offen
+	buffer_load_dwordx4 v[36:39], v7, s[4:7], 0 offen
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_lshlrev_b32_e32 v3, 4, v58
+	v_and_b32_e32 v7, 0x78, v58
+	v_xor_b32_e32 v72, v3, v7
+	v_add_u32_e32 v3, 0, v72
+	v_xor_b32_e32 v73, 8, v72
+	v_add_u32_e32 v7, 0, v73
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	s_movk_i32 s0, 0x440
+	s_mov_b32 s1, 0x7060302
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cmpk_gt_i32 s11, 0xbf
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_waitcnt vmcnt(2)
+	ds_write2st64_b64 v3, v[24:25], v[28:29] offset0:32 offset1:48
+	ds_write2st64_b64 v7, v[26:27], v[30:31] offset0:32 offset1:48
+	ds_write2st64_b64 v3, v[8:9], v[12:13] offset1:16
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_and_b32_e32 v8, 14, v0
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_write2st64_b64 v7, v[10:11], v[14:15] offset1:16
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_lshlrev_b32_e32 v9, 2, v8
+	v_bfe_i32 v11, v0, 0, 1
+	v_lshrrev_b32_e32 v10, 2, v40
+	v_and_or_b32 v9, v11, s0, v9
+	v_xor_b32_e32 v9, v9, v10
+	v_lshl_or_b32 v74, v8, 10, v9
+	s_mov_b32 s0, 0x5040100
+	v_add_u32_e32 v8, 0, v74
+	v_perm_b32 v9, v20, v16, s0
+	v_xor_b32_e32 v75, 8, v74
+	ds_write_b32 v8, v9 offset:32768
+	v_add_u32_e32 v9, 0, v75
+	v_perm_b32 v10, v20, v16, s1
+	v_xor_b32_e32 v76, 16, v74
+	s_waitcnt vmcnt(0)
+	v_perm_b32 v3, v36, v32, s0
+	ds_write_b32 v9, v10 offset:32896
+	v_add_u32_e32 v10, 0, v76
+	v_perm_b32 v11, v21, v17, s0
+	v_xor_b32_e32 v77, 24, v74
+	ds_write_b32 v8, v3 offset:49152
+	v_perm_b32 v3, v36, v32, s1
+	ds_write_b32 v10, v11 offset:33024
+	v_add_u32_e32 v11, 0, v77
+	v_perm_b32 v12, v21, v17, s1
+	v_xor_b32_e32 v78, 32, v74
+	ds_write_b32 v9, v3 offset:49280
+	v_perm_b32 v3, v37, v33, s0
+	ds_write_b32 v11, v12 offset:33152
+	v_add_u32_e32 v12, 0, v78
+	v_perm_b32 v13, v22, v18, s0
+	v_xor_b32_e32 v79, 40, v74
+	ds_write_b32 v10, v3 offset:49408
+	v_perm_b32 v3, v37, v33, s1
+	ds_write_b32 v12, v13 offset:33280
+	v_add_u32_e32 v13, 0, v79
+	v_perm_b32 v14, v22, v18, s1
+	v_xor_b32_e32 v80, 48, v74
+	ds_write_b32 v11, v3 offset:49536
+	v_perm_b32 v3, v38, v34, s0
+	ds_write_b32 v13, v14 offset:33408
+	v_add_u32_e32 v14, 0, v80
+	v_perm_b32 v15, v23, v19, s0
+	v_xor_b32_e32 v81, 56, v74
+	ds_write_b32 v12, v3 offset:49664
+	v_perm_b32 v3, v38, v34, s1
+	ds_write_b32 v14, v15 offset:33536
+	v_add_u32_e32 v15, 0, v81
+	ds_write_b32 v13, v3 offset:49792
+	v_perm_b32 v3, v39, v35, s0
+	v_perm_b32 v16, v23, v19, s1
+	ds_write_b32 v14, v3 offset:49920
+	v_perm_b32 v3, v39, v35, s1
+	v_add_u32_e32 v7, 0x80, v15
+	ds_write2st64_b32 v7, v16, v3 offset0:131 offset1:195
+	v_lshlrev_b32_e32 v3, 7, v57
+	v_lshlrev_b32_e32 v7, 3, v58
+	v_lshrrev_b32_e32 v0, 1, v0
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cbranch_scc1 .LBB0_3
+; %bb.1:                                ; %.._crit_edge_crit_edge
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_movk_i32 s0, 0x878
+	v_and_b32_e32 v8, 24, v0
+	v_and_or_b32 v9, v7, s0, v3
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	s_and_b32 s0, s17, 0xc0
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_xor_b32_e32 v61, v9, v8
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	s_lshl_b32 s1, s0, 5
+	v_xor_b32_e32 v8, v5, v8
+	s_lshr_b32 s0, s0, 3
+	v_or3_b32 v8, s1, v8, v3
+	v_xor_b32_e32 v69, s0, v8
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_xor_b32_e32 v62, 32, v61
+	v_xor_b32_e32 v59, 64, v61
+	v_xor_b32_e32 v60, 0x60, v61
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_xor_b32_e32 v70, 32, v69
+	v_xor_b32_e32 v68, 64, v69
+	v_xor_b32_e32 v67, 0x60, v69
+	v_xor_b32_e32 v65, 0x2020, v69
+	v_or_b32_e32 v66, 0x2000, v69
+	v_xor_b32_e32 v63, 0x2060, v69
+	v_xor_b32_e32 v64, 0x2040, v69
+	s_mov_b64 s[0:1], 0
+	s_and_b64 s[0:1], s[0:1], exec
+	s_cselect_b32 s0, 1, 0
+	s_cmp_lg_u32 s0, 1
+	s_cbranch_scc0 .LBB0_4
+.LBB0_2:
+	.loc	1 0 13 is_stmt 0                ; gemm_baseline.py:0:13
+	v_mov_b32_e32 v31, 0
+	s_movk_i32 s11, 0x4000
+	s_mov_b32 s12, 0x8000
+	s_mov_b32 s10, 0xc000
+	v_mov_b32_e32 v30, v31
+	v_mov_b32_e32 v29, v31
+	v_mov_b32_e32 v28, v31
+	v_mov_b32_e32 v23, v31
+	v_mov_b32_e32 v22, v31
+	v_mov_b32_e32 v21, v31
+	v_mov_b32_e32 v20, v31
+	v_mov_b32_e32 v27, v31
+	v_mov_b32_e32 v26, v31
+	v_mov_b32_e32 v25, v31
+	v_mov_b32_e32 v24, v31
+	v_mov_b32_e32 v19, v31
+	v_mov_b32_e32 v18, v31
+	v_mov_b32_e32 v17, v31
+	v_mov_b32_e32 v16, v31
+	v_mov_b32_e32 v11, v31
+	v_mov_b32_e32 v10, v31
+	v_mov_b32_e32 v9, v31
+	v_mov_b32_e32 v8, v31
+	v_mov_b32_e32 v7, v31
+	v_mov_b32_e32 v6, v31
+	v_mov_b32_e32 v5, v31
+	v_mov_b32_e32 v4, v31
+	v_mov_b32_e32 v15, v31
+	v_mov_b32_e32 v14, v31
+	v_mov_b32_e32 v13, v31
+	v_mov_b32_e32 v12, v31
+	v_mov_b32_e32 v3, v31
+	v_mov_b32_e32 v2, v31
+	v_mov_b32_e32 v1, v31
+	v_mov_b32_e32 v0, v31
+	s_branch .LBB0_6
+.LBB0_3:
+	s_mov_b64 s[0:1], -1
+                                        ; implicit-def: $vgpr61
+                                        ; implicit-def: $vgpr62
+                                        ; implicit-def: $vgpr59
+                                        ; implicit-def: $vgpr60
+                                        ; implicit-def: $vgpr69
+                                        ; implicit-def: $vgpr70
+                                        ; implicit-def: $vgpr68
+                                        ; implicit-def: $vgpr67
+                                        ; implicit-def: $vgpr65
+                                        ; implicit-def: $vgpr66
+                                        ; implicit-def: $vgpr63
+                                        ; implicit-def: $vgpr64
+	s_and_b64 s[0:1], s[0:1], exec
+	s_cselect_b32 s0, 1, 0
+	s_cmp_lg_u32 s0, 1
+	s_cbranch_scc1 .LBB0_2
+.LBB0_4:                                ; %.lr.ph
+	s_movk_i32 s0, 0x878
+	v_and_b32_e32 v0, 24, v0
+	v_and_or_b32 v7, v7, s0, v3
+	s_and_b32 s0, s17, 0xc0
+	v_xor_b32_e32 v61, v7, v0
+	s_lshl_b32 s1, s0, 5
+	v_xor_b32_e32 v0, v5, v0
+	s_lshr_b32 s0, s0, 3
+	v_or3_b32 v0, s1, v0, v3
+	v_xor_b32_e32 v69, s0, v0
+	.loc	1 57 5 is_stmt 1                ; gemm_baseline.py:57:5
+	v_add_u32_e32 v0, s28, v1
+	v_lshrrev_b32_e32 v0, 3, v0
+	v_and_b32_e32 v3, 0x7e, v0
+	v_or_b32_e32 v0, 0x81, v3
+	v_mad_u64_u32 v[0:1], s[0:1], s12, v0, v[4:5]
+	v_subrev_u32_e32 v0, s29, v0
+	v_lshlrev_b32_e32 v82, 1, v0
+	v_or_b32_e32 v0, 0x80, v3
+	v_mad_u64_u32 v[0:1], s[0:1], s12, v0, v[4:5]
+	v_subrev_u32_e32 v0, s29, v0
+	v_lshlrev_b32_e32 v83, 1, v0
+	v_mov_b32_e32 v0, 0x100
+.Ltmp11:
+	.loc	2 43 12                         ; standard.py:43:12 @[ gemm_baseline.py:57:23 ]
+	s_lshr_b32 s6, s11, 6
+.Ltmp12:
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	v_lshl_add_u32 v84, v6, 1, v0
+	v_lshl_add_u32 v85, v2, 1, v0
+	v_mov_b32_e32 v0, 0
+	s_add_i32 s22, s10, 0xffffff80
+	s_mov_b32 s23, 1
+	v_xor_b32_e32 v62, 32, v61
+	v_xor_b32_e32 v59, 64, v61
+	v_xor_b32_e32 v60, 0x60, v61
+	v_xor_b32_e32 v70, 32, v69
+	v_xor_b32_e32 v68, 64, v69
+	v_xor_b32_e32 v67, 0x60, v69
+	v_xor_b32_e32 v65, 0x2020, v69
+	v_or_b32_e32 v66, 0x2000, v69
+	v_xor_b32_e32 v63, 0x2060, v69
+	v_xor_b32_e32 v64, 0x2040, v69
+	s_lshl_b32 s28, s12, 7
+	s_movk_i32 s11, 0x4000
+	s_mov_b32 s12, 0x8000
+	s_mov_b32 s10, 0xc000
+	s_add_i32 s29, s6, -2
+	v_bfrev_b32_e32 v86, 1
+	s_mov_b32 s30, 0x5040100
+	s_mov_b32 s31, 0x7060302
+	s_mov_b32 s6, s26
+	s_mov_b32 s7, s27
+	v_mov_b32_e32 v1, v0
+	v_mov_b32_e32 v2, v0
+	v_mov_b32_e32 v3, v0
+	v_mov_b32_e32 v12, v0
+	v_mov_b32_e32 v13, v0
+	v_mov_b32_e32 v14, v0
+	v_mov_b32_e32 v15, v0
+	v_mov_b32_e32 v4, v0
+	v_mov_b32_e32 v5, v0
+	v_mov_b32_e32 v6, v0
+	v_mov_b32_e32 v7, v0
+	v_mov_b32_e32 v8, v0
+	v_mov_b32_e32 v9, v0
+	v_mov_b32_e32 v10, v0
+	v_mov_b32_e32 v11, v0
+	v_mov_b32_e32 v16, v0
+	v_mov_b32_e32 v17, v0
+	v_mov_b32_e32 v18, v0
+	v_mov_b32_e32 v19, v0
+	v_mov_b32_e32 v24, v0
+	v_mov_b32_e32 v25, v0
+	v_mov_b32_e32 v26, v0
+	v_mov_b32_e32 v27, v0
+	v_mov_b32_e32 v20, v0
+	v_mov_b32_e32 v21, v0
+	v_mov_b32_e32 v22, v0
+	v_mov_b32_e32 v23, v0
+	v_mov_b32_e32 v28, v0
+	v_mov_b32_e32 v29, v0
+	v_mov_b32_e32 v30, v0
+	v_mov_b32_e32 v31, v0
+.LBB0_5:                                ; =>This Inner Loop Header: Depth=1
+	.loc	1 58 34                         ; gemm_baseline.py:58:34
+	v_cmp_gt_i32_e32 vcc, s22, v56
+	.loc	1 59 34                         ; gemm_baseline.py:59:34
+	v_cmp_gt_i32_e64 s[0:1], s22, v71
+	.loc	1 59 13 is_stmt 0               ; gemm_baseline.py:59:13
+	v_add_u32_e32 v100, s12, v67
+	.loc	1 58 13 is_stmt 1               ; gemm_baseline.py:58:13
+	v_cndmask_b32_e32 v32, v86, v85, vcc
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_cndmask_b32_e64 v48, v86, v83, s[0:1]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_cndmask_b32_e32 v33, v86, v84, vcc
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_cndmask_b32_e64 v49, v86, v82, s[0:1]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	buffer_load_dwordx4 v[36:39], v32, s[24:27], 0 offen
+	buffer_load_dwordx4 v[44:47], v33, s[24:27], 0 offen
+	s_waitcnt lgkmcnt(0)
+	s_barrier
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	buffer_load_dwordx4 v[32:35], v48, s[4:7], 0 offen
+	buffer_load_dwordx4 v[40:43], v49, s[4:7], 0 offen
+	v_add_u32_e32 v48, s12, v69
+	v_add_u32_e32 v49, s12, v70
+	ds_read2st64_b64 v[52:55], v48 offset1:16
+	ds_read2st64_b64 v[88:91], v49 offset1:16
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v48, s19, v61
+	ds_read2st64_b64 v[92:95], v48 offset1:8
+	ds_read2st64_b64 v[96:99], v48 offset0:16 offset1:24
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v48, s12, v68
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v87, s19, v62
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	ds_read2st64_b64 v[48:51], v48 offset1:16
+	ds_read2st64_b64 v[100:103], v100 offset1:16
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[104:107], v87 offset1:8
+	ds_read2st64_b64 v[108:111], v87 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(5)
+	v_mfma_f32_16x16x16_f16 v[0:3], v[52:53], v[92:93], v[0:3]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v87, s19, v59
+	ds_read2st64_b64 v[112:115], v87 offset0:16 offset1:24
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_add_i32 s0, s23, 1
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[4:7], v[52:53], v[94:95], v[4:7]
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cmp_lt_i32 s0, 2
+	s_cselect_b32 s23, s0, 0
+	s_mov_b32 s12, s10
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[8:11], v[90:91], v[94:95], v[8:11]
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_add_i32 s29, s29, -1
+	s_sub_i32 s22, s22, 64
+	v_add_u32_e32 v83, s28, v83
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[12:15], v[90:91], v[92:93], v[12:15]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[92:95], v87 offset1:8
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	v_add_u32_e32 v85, 0x80, v85
+	v_add_u32_e32 v82, s28, v82
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(3)
+	v_mfma_f32_16x16x16_f16 v[0:3], v[88:89], v[104:105], v[0:3]
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	v_add_u32_e32 v84, 0x80, v84
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[20:23], v[52:53], v[98:99], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[88:89], v[106:107], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[54:55], v[106:107], v[8:11]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[54:55], v[104:105], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[104:107], v[90:91], v[98:99], v[28:31]
+	v_mfma_f32_16x16x16_f16 v[16:19], v[52:53], v[96:97], v[16:19]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_nop 1
+	v_add_u32_e32 v28, s19, v60
+	ds_read2st64_b64 v[116:119], v28 offset1:8
+	ds_read2st64_b64 v[28:31], v28 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[24:27], v[90:91], v[96:97], v[24:27]
+	s_mov_b32 s19, s11
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_lshl_b32 s11, s23, 14
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	s_add_i32 s10, s11, 0x8000
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(4)
+	v_mfma_f32_16x16x16_f16 v[20:23], v[88:89], v[110:111], v[20:23]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v87, s11, v72
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cmp_lg_u32 s29, 0
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_waitcnt lgkmcnt(0)
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[16:19], v[88:89], v[108:109], v[16:19]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v88, s11, v73
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v89, s11, v74
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_barrier
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[24:27], v[54:55], v[108:109], v[24:27]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v90, s11, v75
+	v_add_u32_e32 v91, s11, v76
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[52:55], v[54:55], v[110:111], v[104:107]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v96, s11, v77
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_waitcnt vmcnt(2)
+	ds_write2st64_b64 v87, v[36:37], v[44:45] offset1:16
+	ds_write2st64_b64 v88, v[38:39], v[46:47] offset1:16
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[0:3], v[48:49], v[92:93], v[0:3]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v97, s11, v78
+	v_add_u32_e32 v98, s11, v79
+	s_waitcnt vmcnt(0)
+	v_perm_b32 v36, v40, v32, s30
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[12:15], v[102:103], v[92:93], v[12:15]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v92, s11, v80
+	v_add_u32_e32 v93, s11, v81
+	v_perm_b32 v32, v40, v32, s31
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[4:7], v[48:49], v[94:95], v[4:7]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_perm_b32 v37, v41, v33, s30
+	v_perm_b32 v33, v41, v33, s31
+	v_perm_b32 v38, v42, v34, s30
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[8:11], v[102:103], v[94:95], v[8:11]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_perm_b32 v34, v42, v34, s31
+	v_perm_b32 v39, v43, v35, s30
+	v_perm_b32 v35, v43, v35, s31
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[16:19], v[48:49], v[112:113], v[16:19]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	ds_write_b32 v89, v36 offset:32768
+	ds_write_b32 v90, v32 offset:32896
+	ds_write_b32 v91, v37 offset:33024
+	ds_write_b32 v96, v33 offset:33152
+	ds_write_b32 v97, v38 offset:33280
+	ds_write_b32 v98, v34 offset:33408
+	ds_write_b32 v92, v39 offset:33536
+	ds_write_b32 v93, v35 offset:33664
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[24:27], v[102:103], v[112:113], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[48:49], v[114:115], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[52:55], v[102:103], v[114:115], v[52:55]
+	v_mfma_f32_16x16x16_f16 v[0:3], v[100:101], v[116:117], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[50:51], v[116:117], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[100:101], v[118:119], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[50:51], v[118:119], v[8:11]
+	v_mfma_f32_16x16x16_f16 v[16:19], v[100:101], v[28:29], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[100:101], v[30:31], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[50:51], v[28:29], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[50:51], v[30:31], v[52:55]
+	.loc	1 57 5                          ; gemm_baseline.py:57:5
+	s_cbranch_scc1 .LBB0_5
+.LBB0_6:                                ; %._crit_edge
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_and_b64 s[0:1], s[14:15], exec
+	s_cselect_b32 s0, 1, 0
+	s_cmp_lg_u32 s0, 1
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	s_waitcnt lgkmcnt(0)
+	s_barrier
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_cbranch_scc1 .LBB0_8
+; %bb.7:
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v32, s12, v69
+	v_add_u32_e32 v36, s12, v68
+	v_add_u32_e32 v52, s12, v65
+	ds_read_b64 v[54:55], v32
+	ds_read_b64 v[74:75], v36
+	ds_read_b64 v[78:79], v52
+	v_add_u32_e32 v32, s12, v70
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v48, s19, v61
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v44, s12, v67
+	ds_read_b64 v[72:73], v32
+	ds_read_b64 v[76:77], v44
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[32:35], v48 offset1:8
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v52, s12, v66
+	ds_read_b64 v[52:53], v52
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v49, s19, v62
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[0:3], v[54:55], v[32:33], v[0:3]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[36:39], v49 offset1:8
+	v_add_u32_e32 v50, s19, v59
+	ds_read2st64_b64 v[40:43], v50 offset1:8
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[12:15], v[78:79], v[32:33], v[12:15]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v32, s12, v63
+	ds_read_b64 v[80:81], v32
+	v_add_u32_e32 v32, s12, v64
+	ds_read_b64 v[82:83], v32
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[4:7], v[54:55], v[34:35], v[4:7]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v51, s19, v60
+	ds_read2st64_b64 v[44:47], v51 offset1:8
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[8:11], v[78:79], v[34:35], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[32:35], v48 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(5)
+	v_mfma_f32_16x16x16_f16 v[0:3], v[72:73], v[36:37], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[52:53], v[36:37], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[72:73], v[38:39], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[52:53], v[38:39], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[36:39], v49 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[54:55], v[32:33], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[78:79], v[32:33], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[54:55], v[34:35], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[78:79], v[34:35], v[28:31]
+	v_mfma_f32_16x16x16_f16 v[0:3], v[74:75], v[40:41], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[80:81], v[40:41], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[74:75], v[42:43], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[80:81], v[42:43], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[40:43], v50 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[72:73], v[36:37], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[52:53], v[36:37], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[72:73], v[38:39], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[52:53], v[38:39], v[28:31]
+	v_mfma_f32_16x16x16_f16 v[0:3], v[76:77], v[44:45], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[82:83], v[44:45], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[76:77], v[46:47], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[82:83], v[46:47], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[44:47], v51 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[74:75], v[40:41], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[80:81], v[40:41], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[74:75], v[42:43], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[80:81], v[42:43], v[28:31]
+	s_waitcnt lgkmcnt(0)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[76:77], v[44:45], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[82:83], v[44:45], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[76:77], v[46:47], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[82:83], v[46:47], v[28:31]
+.LBB0_8:                                ; %._crit_edge._crit_edge
+	s_and_b64 s[0:1], s[2:3], exec
+	s_cselect_b32 s0, 1, 0
+	s_cmp_lg_u32 s0, 1
+	s_cbranch_scc1 .LBB0_10
+; %bb.9:
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v32, s10, v69
+	v_add_u32_e32 v36, s10, v68
+	v_add_u32_e32 v52, s10, v65
+	ds_read_b64 v[54:55], v32
+	ds_read_b64 v[68:69], v36
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v48, s11, v61
+	v_add_u32_e32 v51, s11, v60
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	ds_read_b64 v[60:61], v52
+	v_add_u32_e32 v32, s10, v70
+	v_add_u32_e32 v44, s10, v67
+	ds_read_b64 v[70:71], v32
+	ds_read_b64 v[72:73], v44
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[32:35], v48 offset1:8
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v52, s10, v66
+	ds_read_b64 v[52:53], v52
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	v_add_u32_e32 v49, s11, v62
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[0:3], v[54:55], v[32:33], v[0:3]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[36:39], v49 offset1:8
+	v_add_u32_e32 v50, s11, v59
+	ds_read2st64_b64 v[40:43], v50 offset1:8
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[12:15], v[60:61], v[32:33], v[12:15]
+	.loc	1 59 13                         ; gemm_baseline.py:59:13
+	v_add_u32_e32 v32, s10, v63
+	ds_read_b64 v[62:63], v32
+	v_add_u32_e32 v32, s10, v64
+	ds_read_b64 v[64:65], v32
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[4:7], v[54:55], v[34:35], v[4:7]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[44:47], v51 offset1:8
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	v_mfma_f32_16x16x16_f16 v[8:11], v[60:61], v[34:35], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[32:35], v48 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(5)
+	v_mfma_f32_16x16x16_f16 v[0:3], v[70:71], v[36:37], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[52:53], v[36:37], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[70:71], v[38:39], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[52:53], v[38:39], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[36:39], v49 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[54:55], v[32:33], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[60:61], v[32:33], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[54:55], v[34:35], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[60:61], v[34:35], v[28:31]
+	v_mfma_f32_16x16x16_f16 v[0:3], v[68:69], v[40:41], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[62:63], v[40:41], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[68:69], v[42:43], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[62:63], v[42:43], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[40:43], v50 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[70:71], v[36:37], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[52:53], v[36:37], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[70:71], v[38:39], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[52:53], v[38:39], v[28:31]
+	v_mfma_f32_16x16x16_f16 v[0:3], v[72:73], v[44:45], v[0:3]
+	v_mfma_f32_16x16x16_f16 v[12:15], v[64:65], v[44:45], v[12:15]
+	v_mfma_f32_16x16x16_f16 v[4:7], v[72:73], v[46:47], v[4:7]
+	v_mfma_f32_16x16x16_f16 v[8:11], v[64:65], v[46:47], v[8:11]
+	.loc	1 58 13                         ; gemm_baseline.py:58:13
+	ds_read2st64_b64 v[44:47], v51 offset0:16 offset1:24
+	.loc	1 60 15                         ; gemm_baseline.py:60:15
+	s_waitcnt lgkmcnt(1)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[68:69], v[40:41], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[62:63], v[40:41], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[68:69], v[42:43], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[62:63], v[42:43], v[28:31]
+	s_waitcnt lgkmcnt(0)
+	v_mfma_f32_16x16x16_f16 v[16:19], v[72:73], v[44:45], v[16:19]
+	v_mfma_f32_16x16x16_f16 v[24:27], v[64:65], v[44:45], v[24:27]
+	v_mfma_f32_16x16x16_f16 v[20:23], v[72:73], v[46:47], v[20:23]
+	v_mfma_f32_16x16x16_f16 v[28:31], v[64:65], v[46:47], v[28:31]
+.LBB0_10:
+	.loc	1 50 34                         ; gemm_baseline.py:50:34
+	v_lshrrev_b32_e32 v32, 2, v58
+	v_and_b32_e32 v32, 60, v32
+	s_lshr_b32 s0, s17, 4
+	v_or_b32_e32 v33, 64, v32
+	v_and_or_b32 v36, s0, 16, v57
+	.loc	1 66 14                         ; gemm_baseline.py:66:14
+	s_mul_i32 s0, s16, s13
+	.loc	1 51 16                         ; gemm_baseline.py:51:16
+	v_or_b32_e32 v34, s18, v33
+	.loc	1 66 14                         ; gemm_baseline.py:66:14
+	s_add_i32 s0, s0, s18
+	.loc	1 51 16                         ; gemm_baseline.py:51:16
+	v_or_b32_e32 v35, s18, v32
+	.loc	1 66 14                         ; gemm_baseline.py:66:14
+	v_or_b32_e32 v32, s0, v32
+	v_or_b32_e32 v33, s0, v33
+	.loc	1 67 73                         ; gemm_baseline.py:67:73
+	v_cmp_gt_i32_e64 s[0:1], s9, v34
+	.loc	1 67 22 is_stmt 0               ; gemm_baseline.py:67:22
+	v_cvt_f16_f32_e32 v34, v1
+	v_cvt_f16_f32_e32 v1, v2
+	v_cvt_f16_f32_e32 v2, v3
+	v_cvt_f16_f32_e32 v0, v0
+	.loc	1 50 34 is_stmt 1               ; gemm_baseline.py:50:34
+	v_or_b32_e32 v37, 0x60, v36
+	v_or_b32_e32 v39, 64, v36
+	v_or_b32_e32 v41, 32, v36
+	.loc	1 50 16 is_stmt 0               ; gemm_baseline.py:50:16
+	v_or_b32_e32 v43, s16, v36
+	v_or_b32_e32 v38, s16, v37
+	v_or_b32_e32 v40, s16, v39
+	v_or_b32_e32 v42, s16, v41
+	.loc	1 66 14 is_stmt 1               ; gemm_baseline.py:66:14
+	v_mul_lo_u32 v36, v36, s13
+	.loc	1 67 48                         ; gemm_baseline.py:67:48
+	v_cmp_gt_i32_e64 s[4:5], s8, v43
+	.loc	1 67 73 is_stmt 0               ; gemm_baseline.py:67:73
+	v_cmp_gt_i32_e64 s[2:3], s9, v35
+	.loc	1 67 22                         ; gemm_baseline.py:67:22
+	v_cvt_f16_f32_e32 v3, v12
+	v_cvt_f16_f32_e32 v12, v13
+	v_cvt_f16_f32_e32 v13, v14
+	v_cvt_f16_f32_e32 v14, v15
+	.loc	1 67 48                         ; gemm_baseline.py:67:48
+	v_cmp_gt_i32_e64 s[6:7], s8, v42
+	v_cmp_gt_i32_e64 s[10:11], s8, v40
+	v_cmp_gt_i32_e32 vcc, s8, v38
+	.loc	1 67 22                         ; gemm_baseline.py:67:22
+	v_cvt_f16_f32_e32 v15, v16
+	v_cvt_f16_f32_e32 v16, v17
+	v_cvt_f16_f32_e32 v17, v18
+	v_cvt_f16_f32_e32 v18, v19
+	v_cvt_f16_f32_e32 v19, v24
+	v_cvt_f16_f32_e32 v24, v25
+	v_cvt_f16_f32_e32 v25, v26
+	v_cvt_f16_f32_e32 v26, v27
+	v_cvt_f16_f32_e32 v27, v28
+	v_cvt_f16_f32_e32 v28, v29
+	v_cvt_f16_f32_e32 v29, v30
+	v_cvt_f16_f32_e32 v30, v31
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v1, v2
+	v_add_lshl_u32 v2, v32, v36, 1
+	v_bfrev_b32_e32 v31, 1
+	.loc	1 67 47                         ; gemm_baseline.py:67:47
+	s_and_b64 s[8:9], s[4:5], s[2:3]
+	.loc	1 67 22                         ; gemm_baseline.py:67:22
+	v_cvt_f16_f32_e32 v4, v4
+	v_cvt_f16_f32_e32 v5, v5
+	v_cvt_f16_f32_e32 v6, v6
+	v_cvt_f16_f32_e32 v7, v7
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	s_and_b32 s21, s21, 0xffff
+	s_mov_b32 s23, 0x27000
+	s_mov_b32 s22, 0x7ffffffe
+	v_pack_b32_f16 v0, v0, v34
+	v_cndmask_b32_e64 v2, v31, v2, s[8:9]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v33, v36, 1
+	.loc	1 67 47                         ; gemm_baseline.py:67:47
+	s_and_b64 s[4:5], s[4:5], s[0:1]
+	.loc	1 66 14 is_stmt 1               ; gemm_baseline.py:66:14
+	v_mul_lo_u32 v41, v41, s13
+	.loc	1 67 22                         ; gemm_baseline.py:67:22
+	v_cvt_f16_f32_e32 v8, v8
+	v_cvt_f16_f32_e32 v9, v9
+	v_cvt_f16_f32_e32 v10, v10
+	v_cvt_f16_f32_e32 v11, v11
+	.loc	1 67 5 is_stmt 0                ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v13, v14
+	v_pack_b32_f16 v0, v3, v12
+	v_cndmask_b32_e64 v2, v31, v2, s[4:5]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v32, v41, 1
+	.loc	1 67 47                         ; gemm_baseline.py:67:47
+	s_and_b64 s[4:5], s[6:7], s[2:3]
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v6, v7
+	v_pack_b32_f16 v0, v4, v5
+	v_cndmask_b32_e64 v2, v31, v2, s[4:5]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v33, v41, 1
+	.loc	1 67 47                         ; gemm_baseline.py:67:47
+	s_and_b64 s[4:5], s[6:7], s[0:1]
+	.loc	1 66 14 is_stmt 1               ; gemm_baseline.py:66:14
+	v_mul_lo_u32 v39, v39, s13
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v10, v11
+	v_pack_b32_f16 v0, v8, v9
+	v_cndmask_b32_e64 v2, v31, v2, s[4:5]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v32, v39, 1
+	.loc	1 67 47 is_stmt 0               ; gemm_baseline.py:67:47
+	s_and_b64 s[4:5], s[10:11], s[2:3]
+	.loc	1 67 22                         ; gemm_baseline.py:67:22
+	v_cvt_f16_f32_e32 v20, v20
+	v_cvt_f16_f32_e32 v21, v21
+	v_cvt_f16_f32_e32 v22, v22
+	v_cvt_f16_f32_e32 v23, v23
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v17, v18
+	v_pack_b32_f16 v0, v15, v16
+	v_cndmask_b32_e64 v2, v31, v2, s[4:5]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v33, v39, 1
+	.loc	1 67 47                         ; gemm_baseline.py:67:47
+	s_and_b64 s[4:5], s[10:11], s[0:1]
+	.loc	1 66 14 is_stmt 1               ; gemm_baseline.py:66:14
+	v_mul_lo_u32 v37, v37, s13
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v25, v26
+	v_pack_b32_f16 v0, v19, v24
+	v_cndmask_b32_e64 v2, v31, v2, s[4:5]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v32, v37, 1
+	.loc	1 67 47 is_stmt 0               ; gemm_baseline.py:67:47
+	s_and_b64 s[2:3], vcc, s[2:3]
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v22, v23
+	v_pack_b32_f16 v0, v20, v21
+	v_cndmask_b32_e64 v2, v31, v2, s[2:3]
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	v_add_lshl_u32 v2, v33, v37, 1
+	.loc	1 67 47                         ; gemm_baseline.py:67:47
+	s_and_b64 vcc, vcc, s[0:1]
+	.loc	1 67 5                          ; gemm_baseline.py:67:5
+	v_pack_b32_f16 v1, v29, v30
+	v_pack_b32_f16 v0, v27, v28
+	v_cndmask_b32_e32 v2, v31, v2, vcc
+	buffer_store_dwordx2 v[0:1], v2, s[20:23], 0 offen
+	.loc	1 36 1 is_stmt 1                ; gemm_baseline.py:36:1
+	s_endpgm
+.Ltmp13:
+.Lfunc_end0:
+	.size	matmul_kernel, .Lfunc_end0-matmul_kernel
+	.cfi_endproc
+	.section	.rodata,"a",@progbits
+	.p2align	6, 0x0
+	.amdhsa_kernel matmul_kernel
+		.amdhsa_group_segment_fixed_size 0
+		.amdhsa_private_segment_fixed_size 0
+		.amdhsa_kernarg_size 64
+		.amdhsa_user_sgpr_count 16
+		.amdhsa_user_sgpr_dispatch_ptr 0
+		.amdhsa_user_sgpr_queue_ptr 0
+		.amdhsa_user_sgpr_kernarg_segment_ptr 1
+		.amdhsa_user_sgpr_dispatch_id 0
+		.amdhsa_user_sgpr_kernarg_preload_length 14
+		.amdhsa_user_sgpr_kernarg_preload_offset 0
+		.amdhsa_user_sgpr_private_segment_size 0
+		.amdhsa_uses_dynamic_stack 0
+		.amdhsa_enable_private_segment 0
+		.amdhsa_system_sgpr_workgroup_id_x 1
+		.amdhsa_system_sgpr_workgroup_id_y 0
+		.amdhsa_system_sgpr_workgroup_id_z 0
+		.amdhsa_system_sgpr_workgroup_info 0
+		.amdhsa_system_vgpr_workitem_id 0
+		.amdhsa_next_free_vgpr 120
+		.amdhsa_next_free_sgpr 32
+		.amdhsa_accum_offset 120
+		.amdhsa_reserve_vcc 1
+		.amdhsa_reserve_xnack_mask 1
+		.amdhsa_float_round_mode_32 0
+		.amdhsa_float_round_mode_16_64 0
+		.amdhsa_float_denorm_mode_32 3
+		.amdhsa_float_denorm_mode_16_64 3
+		.amdhsa_dx10_clamp 1
+		.amdhsa_ieee_mode 1
+		.amdhsa_fp16_overflow 0
+		.amdhsa_tg_split 0
+		.amdhsa_exception_fp_ieee_invalid_op 0
+		.amdhsa_exception_fp_denorm_src 0
+		.amdhsa_exception_fp_ieee_div_zero 0
+		.amdhsa_exception_fp_ieee_overflow 0
+		.amdhsa_exception_fp_ieee_underflow 0
+		.amdhsa_exception_fp_ieee_inexact 0
+		.amdhsa_exception_int_div_zero 0
+	.end_amdhsa_kernel
+	.text
+                                        ; -- End function
+	.set .Lmatmul_kernel.num_vgpr, 120
+	.set .Lmatmul_kernel.num_agpr, 0
+	.set .Lmatmul_kernel.numbered_sgpr, 32
+	.set .Lmatmul_kernel.num_named_barrier, 0
+	.set .Lmatmul_kernel.private_seg_size, 0
+	.set .Lmatmul_kernel.uses_vcc, 1
+	.set .Lmatmul_kernel.uses_flat_scratch, 0
+	.set .Lmatmul_kernel.has_dyn_sized_stack, 0
+	.set .Lmatmul_kernel.has_recursion, 0
+	.set .Lmatmul_kernel.has_indirect_call, 0
+	.section	.AMDGPU.csdata,"",@progbits
+; Kernel info:
+; codeLenInByte = 4756
+; TotalNumSgprs: 38
+; NumVgprs: 120
+; NumAgprs: 0
+; TotalNumVgprs: 120
+; ScratchSize: 0
+; MemoryBound: 0
+; FloatMode: 240
+; IeeeMode: 1
+; LDSByteSize: 0 bytes/workgroup (compile time only)
+; SGPRBlocks: 4
+; VGPRBlocks: 14
+; NumSGPRsForWavesPerEU: 38
+; NumVGPRsForWavesPerEU: 120
+; AccumOffset: 120
+; Occupancy: 4
+; WaveLimiterHint : 0
+; COMPUTE_PGM_RSRC2:SCRATCH_EN: 0
+; COMPUTE_PGM_RSRC2:USER_SGPR: 16
+; COMPUTE_PGM_RSRC2:TRAP_HANDLER: 0
+; COMPUTE_PGM_RSRC2:TGID_X_EN: 1
+; COMPUTE_PGM_RSRC2:TGID_Y_EN: 0
+; COMPUTE_PGM_RSRC2:TGID_Z_EN: 0
+; COMPUTE_PGM_RSRC2:TIDIG_COMP_CNT: 0
+; COMPUTE_PGM_RSRC3_GFX90A:ACCUM_OFFSET: 29
+; COMPUTE_PGM_RSRC3_GFX90A:TG_SPLIT: 0
+	.text
+	.p2alignl 6, 3212836864
+	.fill 256, 4, 3212836864
+	.section	.AMDGPU.gpr_maximums,"",@progbits
+	.set amdgpu.max_num_vgpr, 0
+	.set amdgpu.max_num_agpr, 0
+	.set amdgpu.max_num_sgpr, 0
+	.set amdgpu.max_num_named_barrier, 0
+	.text
+	.section	.debug_abbrev,"",@progbits
+	.byte	1                               ; Abbreviation Code
+	.byte	17                              ; DW_TAG_compile_unit
+	.byte	1                               ; DW_CHILDREN_yes
+	.byte	37                              ; DW_AT_producer
+	.byte	14                              ; DW_FORM_strp
+	.byte	19                              ; DW_AT_language
+	.byte	5                               ; DW_FORM_data2
+	.byte	3                               ; DW_AT_name
+	.byte	14                              ; DW_FORM_strp
+	.byte	16                              ; DW_AT_stmt_list
+	.byte	23                              ; DW_FORM_sec_offset
+	.byte	27                              ; DW_AT_comp_dir
+	.byte	14                              ; DW_FORM_strp
+	.ascii	"\341\177"                      ; DW_AT_APPLE_optimized
+	.byte	25                              ; DW_FORM_flag_present
+	.byte	17                              ; DW_AT_low_pc
+	.byte	1                               ; DW_FORM_addr
+	.byte	18                              ; DW_AT_high_pc
+	.byte	6                               ; DW_FORM_data4
+	.byte	0                               ; EOM(1)
+	.byte	0                               ; EOM(2)
+	.byte	2                               ; Abbreviation Code
+	.byte	46                              ; DW_TAG_subprogram
+	.byte	0                               ; DW_CHILDREN_no
+	.byte	3                               ; DW_AT_name
+	.byte	14                              ; DW_FORM_strp
+	.byte	32                              ; DW_AT_inline
+	.byte	11                              ; DW_FORM_data1
+	.byte	0                               ; EOM(1)
+	.byte	0                               ; EOM(2)
+	.byte	3                               ; Abbreviation Code
+	.byte	46                              ; DW_TAG_subprogram
+	.byte	1                               ; DW_CHILDREN_yes
+	.byte	17                              ; DW_AT_low_pc
+	.byte	1                               ; DW_FORM_addr
+	.byte	18                              ; DW_AT_high_pc
+	.byte	6                               ; DW_FORM_data4
+	.byte	49                              ; DW_AT_abstract_origin
+	.byte	19                              ; DW_FORM_ref4
+	.byte	0                               ; EOM(1)
+	.byte	0                               ; EOM(2)
+	.byte	4                               ; Abbreviation Code
+	.byte	29                              ; DW_TAG_inlined_subroutine
+	.byte	0                               ; DW_CHILDREN_no
+	.byte	49                              ; DW_AT_abstract_origin
+	.byte	19                              ; DW_FORM_ref4
+	.byte	17                              ; DW_AT_low_pc
+	.byte	1                               ; DW_FORM_addr
+	.byte	18                              ; DW_AT_high_pc
+	.byte	6                               ; DW_FORM_data4
+	.byte	88                              ; DW_AT_call_file
+	.byte	11                              ; DW_FORM_data1
+	.byte	89                              ; DW_AT_call_line
+	.byte	11                              ; DW_FORM_data1
+	.byte	87                              ; DW_AT_call_column
+	.byte	11                              ; DW_FORM_data1
+	.byte	0                               ; EOM(1)
+	.byte	0                               ; EOM(2)
+	.byte	5                               ; Abbreviation Code
+	.byte	29                              ; DW_TAG_inlined_subroutine
+	.byte	0                               ; DW_CHILDREN_no
+	.byte	49                              ; DW_AT_abstract_origin
+	.byte	19                              ; DW_FORM_ref4
+	.byte	85                              ; DW_AT_ranges
+	.byte	23                              ; DW_FORM_sec_offset
+	.byte	88                              ; DW_AT_call_file
+	.byte	11                              ; DW_FORM_data1
+	.byte	89                              ; DW_AT_call_line
+	.byte	11                              ; DW_FORM_data1
+	.byte	87                              ; DW_AT_call_column
+	.byte	11                              ; DW_FORM_data1
+	.byte	0                               ; EOM(1)
+	.byte	0                               ; EOM(2)
+	.byte	0                               ; EOM(3)
+	.section	.debug_info,"",@progbits
+.Lcu_begin0:
+	.long	.Ldebug_info_end0-.Ldebug_info_start0 ; Length of Unit
+.Ldebug_info_start0:
+	.short	4                               ; DWARF version number
+	.long	.debug_abbrev                   ; Offset Into Abbrev. Section
+	.byte	8                               ; Address Size (in bytes)
+	.byte	1                               ; Abbrev [1] 0xb:0x64 DW_TAG_compile_unit
+	.long	.Linfo_string0                  ; DW_AT_producer
+	.short	2                               ; DW_AT_language
+	.long	.Linfo_string1                  ; DW_AT_name
+	.long	.Lline_table_start0             ; DW_AT_stmt_list
+	.long	.Linfo_string2                  ; DW_AT_comp_dir
+                                        ; DW_AT_APPLE_optimized
+	.quad	.Lfunc_begin0                   ; DW_AT_low_pc
+	.long	.Lfunc_end0-.Lfunc_begin0       ; DW_AT_high_pc
+	.byte	2                               ; Abbrev [2] 0x2a:0x6 DW_TAG_subprogram
+	.long	.Linfo_string3                  ; DW_AT_name
+	.byte	1                               ; DW_AT_inline
+	.byte	3                               ; Abbrev [3] 0x30:0x3e DW_TAG_subprogram
+	.quad	.Lfunc_begin0                   ; DW_AT_low_pc
+	.long	.Lfunc_end0-.Lfunc_begin0       ; DW_AT_high_pc
+	.long	42                              ; DW_AT_abstract_origin
+	.byte	4                               ; Abbrev [4] 0x41:0x14 DW_TAG_inlined_subroutine
+	.long	42                              ; DW_AT_abstract_origin
+	.quad	.Ltmp1                          ; DW_AT_low_pc
+	.long	.Ltmp2-.Ltmp1                   ; DW_AT_high_pc
+	.byte	1                               ; DW_AT_call_file
+	.byte	42                              ; DW_AT_call_line
+	.byte	17                              ; DW_AT_call_column
+	.byte	5                               ; Abbrev [5] 0x55:0xc DW_TAG_inlined_subroutine
+	.long	42                              ; DW_AT_abstract_origin
+	.long	.Ldebug_ranges0                 ; DW_AT_ranges
+	.byte	1                               ; DW_AT_call_file
+	.byte	41                              ; DW_AT_call_line
+	.byte	17                              ; DW_AT_call_column
+	.byte	5                               ; Abbrev [5] 0x61:0xc DW_TAG_inlined_subroutine
+	.long	42                              ; DW_AT_abstract_origin
+	.long	.Ldebug_ranges1                 ; DW_AT_ranges
+	.byte	1                               ; DW_AT_call_file
+	.byte	57                              ; DW_AT_call_line
+	.byte	23                              ; DW_AT_call_column
+	.byte	0                               ; End Of Children Mark
+	.byte	0                               ; End Of Children Mark
+.Ldebug_info_end0:
+	.section	.debug_ranges,"",@progbits
+.Ldebug_ranges0:
+	.quad	.Ltmp3-.Lfunc_begin0
+	.quad	.Ltmp4-.Lfunc_begin0
+	.quad	.Ltmp5-.Lfunc_begin0
+	.quad	.Ltmp6-.Lfunc_begin0
+	.quad	.Ltmp7-.Lfunc_begin0
+	.quad	.Ltmp8-.Lfunc_begin0
+	.quad	0
+	.quad	0
+.Ldebug_ranges1:
+	.quad	.Ltmp9-.Lfunc_begin0
+	.quad	.Ltmp10-.Lfunc_begin0
+	.quad	.Ltmp11-.Lfunc_begin0
+	.quad	.Ltmp12-.Lfunc_begin0
+	.quad	0
+	.quad	0
+	.section	.debug_str,"MS",@progbits,1
+.Linfo_string0:
+	.asciz	"triton"                        ; string offset=0 ; triton
+.Linfo_string1:
+	.asciz	"gemm_baseline.py"              ; string offset=7 ; gemm_baseline.py
+.Linfo_string2:
+	.asciz	"/home/myshin/compiler/bench"   ; string offset=24 ; /home/myshin/compiler/bench
+.Linfo_string3:
+	.asciz	"matmul_kernel"                 ; string offset=52 ; matmul_kernel
+	.section	".note.GNU-stack","",@progbits
+	.amdgpu_metadata
+---
+amdhsa.kernels:
+  - .agpr_count:     0
+    .args:
+      - .address_space:  global
+        .offset:         0
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         8
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         16
+        .size:           8
+        .value_kind:     global_buffer
+      - .offset:         24
+        .size:           4
+        .value_kind:     by_value
+      - .offset:         28
+        .size:           4
+        .value_kind:     by_value
+      - .offset:         32
+        .size:           4
+        .value_kind:     by_value
+      - .offset:         36
+        .size:           4
+        .value_kind:     by_value
+      - .offset:         40
+        .size:           4
+        .value_kind:     by_value
+      - .offset:         44
+        .size:           4
+        .value_kind:     by_value
+      - .address_space:  global
+        .offset:         48
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         56
+        .size:           8
+        .value_kind:     global_buffer
+    .group_segment_fixed_size: 0
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 64
+    .max_flat_workgroup_size: 512
+    .name:           matmul_kernel
+    .private_segment_fixed_size: 0
+    .sgpr_count:     38
+    .sgpr_spill_count: 0
+    .symbol:         matmul_kernel.kd
+    .uniform_work_group_size: 1
+    .uses_dynamic_stack: false
+    .vgpr_count:     120
+    .vgpr_spill_count: 0
+    .wavefront_size: 64
+amdhsa.target:   amdgpu9.42-amd-amdhsa-unknown-gfx942
+amdhsa.version:
+  - 1
+  - 2
+...
+
+	.end_amdgpu_metadata
+	.section	.debug_line,"",@progbits
+.Lline_table_start0:

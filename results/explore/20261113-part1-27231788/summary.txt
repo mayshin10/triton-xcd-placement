@@ -1,0 +1,7 @@
+workload	torch_ms	baseline	remap	remap+stream	gain_remap	gain_best	vs_torch	vs_stock	spread	all_ok
+wide_mn	6.431	5.880(256,g4,none)	5.580(256,g4,none)	5.580(256,g4,none)	1.054	1.054	1.15	1.36	1.37	True
+decode_ffn	0.470	0.433(128,g16,none)	0.398(128,g16,none)	0.398(128,g16,none)	1.090	1.090	1.18	1.12	1.53	True
+wide_n	5.784	4.947(256,g64,none)	4.888(256,g8,none)	4.888(256,g8,none)	1.012	1.012	1.18	1.52	1.31	True
+tall_m	1.788	1.550(256,g64,none)	1.454(256,g8,none)	1.454(256,g8,none)	1.066	1.066	1.23	1.36	1.39	True
+geomean gain_best: 1.055
+nt bit found in ISA for streaming loads: ['True']

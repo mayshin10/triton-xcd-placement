@@ -1,0 +1,9 @@
+workload	head/inner/auto	head/inner/force	head/inner/off	head/vllm/auto	head/vllm/force	head/vllm/off	head/xcd/off	packed/-/off	best_base
+g4_b16_s4k	0.170(1.44x)	0.170(1.44x)	0.275(0.89x)	0.173(1.42x)	0.180(1.37x)	0.246(1.00x)	0.169(1.45x)	0.216(1.14x)	0.246
+g4_b4_s16k	0.172(1.41x)	0.172(1.41x)	0.276(0.88x)	0.175(1.39x)	0.173(1.41x)	0.243(1.00x)	0.171(1.42x)	0.219(1.11x)	0.243
+g4_b64_s2k	0.353(1.54x)	0.354(1.53x)	0.580(0.94x)	0.364(1.49x)	0.489(1.11x)	0.544(1.00x)	0.350(1.55x)	0.411(1.32x)	0.544
+g6_b16_s4k	0.239(1.12x)	0.239(1.13x)	0.398(0.68x)	0.244(1.10x)	0.248(1.09x)	0.269(1.00x)	0.241(1.12x)	0.220(1.22x)	0.269
+g7_b32_s4k	0.275(1.17x)	0.275(1.17x)	0.418(0.77x)	0.281(1.14x)	0.330(0.97x)	0.321(1.00x)	0.277(1.16x)	0.221(1.45x)	0.321
+g8_b16_s4k	0.309(1.06x)	0.309(1.06x)	0.446(0.74x)	0.313(1.05x)	0.333(0.98x)	0.328(1.00x)	0.306(1.07x)	0.221(1.49x)	0.328
+geomean speedup vs best base: head/inner/auto=1.279 head/inner/force=1.278 head/inner/off=0.810 head/vllm/auto=1.254 head/vllm/force=1.143 head/vllm/off=1.000 head/xcd/off=1.284 packed/-/off=1.281
+incorrect or failed configs: 0

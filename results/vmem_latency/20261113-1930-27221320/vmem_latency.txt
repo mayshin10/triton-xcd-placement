@@ -1,0 +1,33 @@
+== calibration: pointer chase (known latency from pchase.hip) ==
+footprint	known_cyc	VmemLatency_cyc	ratio
+8KB	152	92	0.61
+16KB	152	94	0.62
+24KB	152	92	0.60
+32KB	152	92	0.61
+48KB	248	191	0.77
+64KB	249	184	0.74
+128KB	250	200	0.80
+256KB	256	209	0.82
+512KB	250	212	0.85
+1024KB	248	242	0.97
+2048KB	252	267	1.06
+3072KB	253	302	1.19
+4096KB	242	304	1.26
+6144KB	491	404	0.82
+8192KB	481	408	0.85
+16384KB	497	424	0.85
+32768KB	481	422	0.88
+65536KB	488	422	0.86
+131072KB	533	480	0.90
+196608KB	535	474	0.89
+262144KB	608	506	0.83
+393216KB	701	634	0.91
+524288KB	751	653	0.87
+1048576KB	801	737	0.92
+2097152KB	830	787	0.95
+== stock GEMM, stages=2 (median over profiled runs, warm-up dropped) ==
+shape	vmem_lat_cyc	vmem_lat_us	K_iter_cyc	lat/K_iter
+small_n	1969	0.94	3589	0.55
+gqa_kv_proj	871	0.41	4243	0.21
+square_tile128	967	0.46	6310	0.15
+square_tile256	1289	0.61	10871	0.12
